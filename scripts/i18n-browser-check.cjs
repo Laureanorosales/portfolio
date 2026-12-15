@@ -1,5 +1,5 @@
 // Fase 6.3.3.1 — prueba en Chrome del selector ES/EN. Uso: node scripts/i18n-browser-check.cjs [baseUrl]
-const { chromium } = require('../../DTF-Sheet-builder/node_modules/playwright');
+const { chromium } = require('playwright');
 const base = process.argv[2] || 'http://localhost:3111';
 const host = new URL(base).hostname;
 const out = [];

@@ -226,4 +226,9 @@ Se agregaron dos `devDependencies` (no afectan al bundle ni a producción):
 
 Verificación: `package-lock.json` actualizado (solo `axe-core` 4.12.0 → 4.14.1 y `playwright`/`playwright-core` 1.66.0 nuevos) y `npm ci` desde cero en un directorio limpio, con `package.json` y lockfile solamente, instaló sin errores y ambos paquetes cargan. `npm audit` reporta 18 vulnerabilidades en dependencias transitivas ajenas a estos paquetes (p. ej. `zod`); no se tocaron.
 
+### Paso 2 · Scripts con Playwright del repositorio
+
+- `scripts/i18n-browser-check.cjs` ahora hace `require('playwright')` (paquete instalado en el repo) en lugar de la ruta a `DTF-Sheet-builder`. `scripts/i18n-proxy-check.cjs` no tenía dependencias.
+- Se volvieron a correr ambos contra `next start` (puerto 3113): proxy, 16 escenarios y cookie `es` en `/es`, todo OK; navegador, 14 resultados idénticos a los registrados en 6.3.3.1 (URL, cookie, `lang` y redirecciones).
+
 El trabajo anterior al plan de Portfolio V2 está en el [historial de implementación](portfolio_v1_progress.md) y el [informe histórico de QA](portfolio_v1_final_qa.md).
