@@ -98,7 +98,7 @@
 
 .plane {
 	padding: clamp(.65rem, 1vw, 1rem);
-	border: 1px solid var(--line);
+	border: 1px solid var(--control-line);
 	background: var(--surface);
 }
 
@@ -132,7 +132,7 @@
 	display: grid;
 	place-items: center;
 	min-height: 2.75rem;
-	border: 1px solid var(--line);
+	border: 1px solid var(--control-line);
 	background: var(--surface);
 	color: var(--text);
 	font: inherit;

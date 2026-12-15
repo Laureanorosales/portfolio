@@ -267,4 +267,44 @@ Conclusión de la medición: ningún borde de control definido por `--line` alca
 
 Con `prefers-reduced-motion: reduce` el mínimo es 7,05:1 (cambio discreto). `tsc`, `lint` y `build` pasan.
 
+### Paso 5 · Token `--control-line` (bordes de controles con piso de 3:1)
+
+**Token.** `--control-line` es el borde de los controles, con piso de 3:1. Se calcula en `resolvePalette()` (`app/chromatic.ts`, campo `controlLine`) con el solver existente `ensureContrast`: parte del valor de `--line` y lo desplaza hasta 3,05:1 (3:1 + margen por redondeo de 8 bits y por la capa de luz ambiental, que sube un nivel el fondo en Contacto) frente al peor de `--bg` y `--surface`. Se escribe en `:root` en la misma llamada que `--text` y `data-tone` (`applyPaletteToRoot`), de modo que cambia en el mismo punto que la polaridad. `app/globals.css` fija los dos extremos como valor inicial (`:root` = `#7D7D7D`, `:root[data-tone="dark"]` = `#666666`).
+
+| Punto | `--bg` | `data-tone` | `--line` (sin cambio) | `--control-line` | Contraste vs `--bg` / `--surface` |
+|---|---|---|---|---|---|
+| Hero | `#EBEBEB` | light | `#9F9F9F` | `#7D7D7D` | 3,45 / 3,09 |
+| Proyectos | `#AAAAAA` | light | `#6D6D6D` | `#4F4F4F` | 3,53 / 3,06 |
+| Cruce, lado claro | gris 118 | light | `#424242` | `#2C2C2C` | 3,07 / 3,63 |
+| Cruce, lado oscuro | gris 117 | dark | `#B4B4B4` | `#D3D3D3` | 3,08 / 3,78 |
+| Perfil | `#444444` | dark | `#828282` | `#909090` | 3,05 / 3,79 |
+| Contacto | `#0C0C0C` | dark | `#4A4A4A` | `#666666` | 3,41 / 3,06 |
+
+Barrido de los 224 niveles entre paradas: `--control-line` mínimo 3,05:1 (0 niveles bajo 3:1); `--line` decorativa mínimo 2,20:1, sin cambios. Salto máximo entre niveles contiguos de la misma polaridad: 2 niveles de gris.
+
+**Dónde se aplica** (solo `border` de estos elementos): barra de navegación (`Navbar.module.css` `.inner`), botón secundario (`.button` en `globals.css`), flechas de la galería (`Projects.module.css` `.controls button`), etiquetas tecnológicas (`TechnologyTags.module.css`), marco de captura de la galería (`Projects.module.css` `.plane`). La captura de los casos (`Case.module.css` `.figure img`) conserva `--line`. Siguen con `--line`: divisores, bordes superiores, tarjetas decorativas del hero, tooltip del selector, botón deshabilitado. El botón primario y el selector ES/EN no se tocaron.
+
+**Tabla antes y después** (borde contra fondo exterior, `scripts/contrast-controls.cjs`, Chrome 1440 × 900):
+
+| Elemento | Hero antes → después | Proyectos | Perfil | Contacto |
+|---|---|---|---|---|
+| Barra de navegación | 2,22 → **3,45** | 2,23 → **3,53** | 2,53 → **3,05** | 2,21 → **3,41** |
+| Botón secundario | 2,22 → **3,45** | 2,23 → **3,53** | 2,53 → **3,05** | 2,21 → **3,41** |
+| Flecha de galería «siguiente» | 2,22 → **3,45** | 2,23 → **3,53** | 2,53 → **3,05** | 2,21 → **3,41** |
+| Etiqueta tecnológica | 2,22 → **3,45** | 2,23 → **3,53** | 2,53 → **3,05** | 2,21 → **3,41** |
+| Marco de captura `.plane` | 2,22 → **3,45** | 2,23 → **3,53** | 2,53 → **3,05** | 2,21 → **3,41** |
+| Flecha «anterior» deshabilitada (opacidad .5) | 1,45 → 1,74 | 1,46 → 1,78 | 1,62 → 1,80 | 1,38 → 1,69 |
+| Botón primario | 15,84 | 8,13 | 8,70 | 17,47 (sin cambio) |
+| Selector ES/EN | sin borde | sin borde | sin borde | sin borde (sin cambio) |
+
+Los únicos valores bajo 3:1 son los de la flecha deshabilitada, un componente inactivo exento por 1.4.11. Los divisores decorativos quedan en 2,2:1.
+
+**Cruce de polaridad.** `scripts/contrast-crossing.cjs` recorre el scroll de 6 en 6 px (401 pasos) leyendo los valores computados reales: el tono cambia una sola vez, en gris 117 (`scrollY` ≈ 990 en 1440 × 900), y en los 46 pasos de la franja de gris 100–135 el borde de barra, botón, flecha, etiqueta y marco se mantiene ≥ 3,05:1. Con `prefers-reduced-motion: reduce` el cambio es discreto (a gris 68) y también se mantiene ≥ 3,05:1.
+
+**Transición.** El pedido mencionaba la transición de 160 ms de la tinta, pero esa transición solo figura en el plan de la fase y nunca se implementó (la tinta conmuta sin transición). `--control-line` tampoco tiene transición, por coherencia con la tinta y para no pasar por grises medios. El parpadeo que se detectó al medir (borde y texto de `.button` quedando atrás por sus transiciones) se corrigió aparte en el Paso 4.
+
+**Qué cambia visualmente.** Solo el borde de seis elementos: en Hero y Proyectos pasa a un gris más oscuro (de `#9F9F9F`/`#6D6D6D` a `#7D7D7D`/`#4F4F4F`), en Perfil y Contacto a un gris más claro (de `#828282`/`#4A4A4A` a `#909090`/`#666666`). Fondos, rellenos, texto, divisores, botón primario, selector ES/EN, geometría y la galería (más allá del borde) no cambian.
+
+**Verificación.** `npx tsc --noEmit` y `npm run build` sin errores; `npm run lint` pasa tras excluir `scripts/**` en `eslint.config.mjs` (igual que `build/**`): desde que los scripts `.cjs` entraron al repo, ESLint marcaba `no-require-imports` en ellos, sin que lo hubiera detectado. Capturas (ignoradas por git) en `build/screenshots/fase-6.3.3/`: las cuatro paradas a 1440 y a 390 (hero y proyectos en claro, perfil y contacto en oscuro, porque la polaridad la fija el scroll) y el cruce de polaridad (antes/después y zoom de la barra). Scripts nuevos: `scripts/contrast-crossing.cjs` y `scripts/capture-controls.cjs`.
+
 El trabajo anterior al plan de Portfolio V2 está en el [historial de implementación](portfolio_v1_progress.md) y el [informe histórico de QA](portfolio_v1_final_qa.md).

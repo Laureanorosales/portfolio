@@ -9,7 +9,7 @@
 
 .tags li {
 	padding: .2rem .55rem;
-	border: 1px solid var(--line);
+	border: 1px solid var(--control-line);
 	background: var(--surface);
 	color: var(--text);
 	font-size: .875rem;

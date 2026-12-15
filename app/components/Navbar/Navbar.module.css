@@ -13,7 +13,7 @@
 	width: min(29rem, calc(100% - var(--nav-inset) * 2));
 	margin-inline: auto;
 	padding: var(--nav-pad) .25rem;
-	border: 1px solid var(--line);
+	border: 1px solid var(--control-line);
 	border-radius: 2rem;
 	background: var(--surface);
 	box-shadow: 0 4px 12px rgb(0 0 0 / .09);

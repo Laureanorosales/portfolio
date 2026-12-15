@@ -25,25 +25,27 @@ Los colores están declarados como variables CSS en `app/globals.css` (valores i
 | Contacto y pie | `#contacto` | `#0C0C0C` | `dark` |
 
 - El fondo es un gris interpolado de forma continua entre paradas según la posición de scroll de cada ancla. Las posiciones se miden al montar, al redimensionar y al cambiar de ruta, y no son porcentajes fijos del documento.
-- Variables derivadas del gris de fondo: `--surface`, `--surface-raised`, `--accent-soft`, `--line`, `--text`, `--muted`, `--accent`, `--on-accent` y `--orbit-invert`. Todas son grises neutros.
+- Variables derivadas del gris de fondo: `--surface`, `--surface-raised`, `--accent-soft`, `--line`, `--control-line`, `--text`, `--muted`, `--accent`, `--on-accent` y `--orbit-invert`. Todas son grises neutros.
 - Valores de referencia en las paradas: Hero `--text #111111`, `--muted #4A4A4A`, `--surface #DFDFDF`; Contacto `--text #F2F2F2`, `--muted #B5B5B5`, `--surface #191919`. El resto se calcula en `resolvePalette()`.
 - Las superficies se desplazan de forma suave cerca del cruce de polaridad para no quedar del lado equivocado de la luminancia de referencia.
 
 ### Polaridad y umbral de contraste
 
 - `data-tone="light" | "dark"` en `<html>` fija la polaridad de la tinta. Se elige comparando el contraste WCAG real del fondo contra negro y contra blanco: el cruce está entre `#767676` (118, `light`) y `#757575` (117, `dark`).
-- La tinta nunca se interpola a través del gris medio. `--text` y `--muted` se resuelven con un solver que exige un contraste mínimo de 4,6:1 sobre la peor superficie (`bg`, `surface`, `surface-raised`, `accent-soft`); `--line` exige 2,2:1 sobre el fondo (ver «Líneas decorativas y componentes de interfaz»). El contraste de texto se verificó en los 224 niveles de gris entre `#0C0C0C` y `#EBEBEB`.
+- La tinta nunca se interpola a través del gris medio. `--text` y `--muted` se resuelven con un solver que exige un contraste mínimo de 4,6:1 sobre la peor superficie (`bg`, `surface`, `surface-raised`, `accent-soft`); `--line` exige 2,2:1 sobre el fondo y `--control-line` 3,05:1 frente a fondo y superficie (ver «Líneas decorativas y componentes de interfaz»). El contraste de texto se verificó en los 224 niveles de gris entre `#0C0C0C` y `#EBEBEB`.
 - `color-scheme` sigue a `data-tone`. La órbita usa `filter: invert(var(--orbit-invert))` (`.94` en `light`, `.04` en `dark`) y la luz ambiental también conmuta según `data-tone`.
 - Las variables se escriben en `:root` solo cuando cambia el nivel de gris cuantizado, dentro de un único `requestAnimationFrame` y sin estado de React.
 
 ### Líneas decorativas y componentes de interfaz
 
-`--line` se usa con dos funciones distintas y no tienen el mismo requisito:
+Dos variables, dos requisitos:
 
-- **Decorativas:** divisores finos entre secciones, reglas editoriales y bordes superiores que solo organizan la composición. No transmiten información ni son necesarias para operar la interfaz. El mínimo de 2,2:1 sobre el fondo aplica solo a ellas.
-- **Componentes de interfaz:** bordes que delimitan o identifican controles necesarios para entender o operar el contenido, como botones, el selector ES/EN, las flechas de la galería y las etiquetas tecnológicas cuando el borde es el único indicador de su límite. Deben cumplir 3:1 contra los colores adyacentes (WCAG 2.1, criterio 1.4.11). El estado de foco visible también debe cumplirlo.
+- **`--line` (decorativa):** divisores finos entre secciones, reglas editoriales, bordes superiores, tarjetas decorativas del hero y bordes que solo organizan la composición. No transmiten información ni son necesarios para operar la interfaz. Su mínimo es 2,2:1 sobre el fondo y no cambia.
+- **`--control-line` (componentes de interfaz):** bordes que delimitan controles y marcos necesarios para identificarlos (WCAG 2.1, criterio 1.4.11, 3:1). Se aplica a la barra de navegación, el botón secundario (`.button`), las flechas de la galería, las etiquetas tecnológicas y el marco de captura de la galería (`.plane`). La captura de los casos (`.figure img`) conserva `--line`. El botón primario usa `--accent` y el selector ES/EN no tiene borde (su texto supera 8:1), por lo que no la necesitan. Los botones deshabilitados conservan `--line` (componentes inactivos, exentos).
 
-No se cambiaron valores. Hoy el solver aplica 2,2:1 a toda `--line`, por lo que los componentes que dependan solo del borde pueden quedar por debajo de 3:1 en algunos tramos del recorrido. Esto se verifica en la auditoría de contraste de la Fase 6.3.3 y, si corresponde, se resuelve con una variable propia para bordes de componentes.
+`--control-line` la calcula `resolvePalette()` en `app/chromatic.ts` junto con el resto de la paleta, sin valores fijos a mano: parte de `--line` y el mismo solver (`ensureContrast`) la desplaza hasta lograr 3,05:1 (3:1 más margen de redondeo y de la capa de luz ambiental) frente al peor de `--bg` y `--surface`, que son los dos colores que el borde tiene a cada lado. En los 224 niveles de gris entre las paradas el peor valor es 3,05:1. Valores: Hero `#7D7D7D`, Proyectos `#4F4F4F`, cruce `#2C2C2C` (`light`, gris 118) → `#D3D3D3` (`dark`, gris 117), Perfil `#909090`, Contacto `#666666`.
+
+Cambia en el mismo instante que `data-tone` y que `--text`: se escribe en la misma llamada de `applyPaletteToRoot()` y no tiene transición CSS propia, de modo que no hay cuadros intermedios de gris medio contra fondo gris medio. `app/globals.css` declara los dos extremos como valor inicial (`#7D7D7D` en `:root`, `#666666` en `:root[data-tone="dark"]`).
 
 ### `prefers-reduced-motion: reduce`
 

@@ -6,6 +6,7 @@ export type ChromaticPalette = {
 	surfaceRaised: number;
 	accentSoft: number;
 	line: number;
+	controlLine: number;
 	text: number;
 	muted: number;
 	accent: number;
@@ -25,6 +26,8 @@ export const CASE_BG = CHROMATIC_STOPS.hero;
 
 const MIN_TEXT_CONTRAST = 4.6;
 const MIN_LINE_CONTRAST = 2.2;
+// WCAG 1.4.11 (3:1) plus a small margin for 8-bit rounding and the 1-level ambient-light overlay.
+const MIN_CONTROL_LINE_CONTRAST = 3.05;
 
 function clamp(value: number, min: number, max: number) {
 	return Math.max(min, Math.min(max, value));
@@ -132,6 +135,10 @@ export function resolvePalette(bgGray: number): ChromaticPalette {
 	const text = ensureContrast(worstSurface, desiredText, tone, MIN_TEXT_CONTRAST);
 	const muted = ensureContrast(worstSurface, desiredMuted, tone, MIN_TEXT_CONTRAST);
 	const line = ensureContrast(bg, desiredLine, tone, MIN_LINE_CONTRAST);
+	// Control borders sit between the page background and the control fill: guarantee
+	// 3:1 against the worst of the two. Starts from `line` so the ramp stays continuous.
+	const worstControlBackdrop = tone === 'light' ? Math.min(bg, surface) : Math.max(bg, surface);
+	const controlLine = ensureContrast(worstControlBackdrop, line, tone, MIN_CONTROL_LINE_CONTRAST);
 	const accent = text;
 	const onAccent = tone === 'light' ? 242 : 12;
 	const orbitInvert = tone === 'light' ? 0.94 : 0.04;
@@ -142,6 +149,7 @@ export function resolvePalette(bgGray: number): ChromaticPalette {
 		surfaceRaised,
 		accentSoft,
 		line,
+		controlLine,
 		text,
 		muted,
 		accent,
@@ -190,6 +198,7 @@ export function applyPaletteToRoot(root: HTMLElement, palette: ChromaticPalette)
 	style.setProperty('--surface-raised', toHex(palette.surfaceRaised));
 	style.setProperty('--accent-soft', toHex(palette.accentSoft));
 	style.setProperty('--line', toHex(palette.line));
+	style.setProperty('--control-line', toHex(palette.controlLine));
 	style.setProperty('--text', toHex(palette.text));
 	style.setProperty('--muted', toHex(palette.muted));
 	style.setProperty('--accent', toHex(palette.accent));
