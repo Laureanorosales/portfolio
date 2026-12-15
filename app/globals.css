@@ -115,7 +115,7 @@ main:focus { outline: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-	.button { transition: background-color 180ms, border-color 180ms, color 140ms, transform 180ms; }
+	.button { transition: transform 180ms; }
 	.button:hover:not(:disabled, [data-magnetic]) { transform: translateY(-2px); }
 	a { transition: color 140ms, text-decoration-color 140ms, text-decoration-thickness 140ms; }
 

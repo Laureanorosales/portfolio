@@ -252,4 +252,19 @@ Barrido continuo de `--line` con `resolvePalette()` en los 224 niveles de gris e
 
 Conclusión de la medición: ningún borde de control definido por `--line` alcanza 3:1 en ninguna parada ni en el tramo intermedio; solo el botón primario (que usa `--accent`) cumple. Esto confirma la hipótesis anotada en `docs/portfolio_v2_design.md`. Los controles conservan texto con contraste ≥ 4,6:1, por lo que su contenido se lee; el incumplimiento se refiere a la identificación del límite del componente. **No se modificó ningún color.** Cualquier ajuste (variable propia para bordes de componentes o relleno con mayor diferencia) queda a la espera de aprobación.
 
+### Paso 4 · Texto del botón secundario en el cruce de polaridad
+
+**Problema.** `.button` declaraba `transition: background-color 180ms, border-color 180ms, color 140ms, transform 180ms`. La paleta cambia de forma instantánea en el cruce de polaridad (gris 117, `data-tone`), pero esas transiciones hacen que el botón se quede atrás unos cuadros: el texto pasaba por grises medios sobre un relleno gris medio y el borde podía caer a 1,03:1.
+
+**Cambio.** En `app/globals.css`, la transición de `.button` queda solo en `transform 180ms` (movimiento del hover), bajo `prefers-reduced-motion: no-preference`. Se quitaron `background-color`, `border-color` y `color`. El hover sigue funcionando: subrayado y desplazamiento de 2 px sin transición de color; el cambio de relleno al pasar el puntero es nulo (`--surface` a `--surface`). El selector global `a { transition: color 140ms }` no vuelve a aplicar al botón porque la regla `.button` declara `transition` completa.
+
+**Medición** (`scripts/contrast-crossing.cjs`, Chrome 1440 × 900, 401 pasos de scroll de 6 px sobre la portada, contraste del texto del botón secundario contra su relleno, valores computados reales):
+
+| | Mínimo del contraste de texto en todo el recorrido |
+|---|---|
+| Antes | **1,04:1** (transitorio en el cruce) |
+| Después | **5,09:1** (≥ 4,6:1 en los 401 pasos, incluidos los 46 de la franja de gris 100–135) |
+
+Con `prefers-reduced-motion: reduce` el mínimo es 7,05:1 (cambio discreto). `tsc`, `lint` y `build` pasan.
+
 El trabajo anterior al plan de Portfolio V2 está en el [historial de implementación](portfolio_v1_progress.md) y el [informe histórico de QA](portfolio_v1_final_qa.md).
