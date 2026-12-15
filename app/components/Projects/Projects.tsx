@@ -1,42 +1,84 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { projects } from '../../projects';
-import ScrambleText from '../ScrambleText';
+import type { Dictionary } from '../../i18n/types';
+import { formatProjectNumber, type Project } from '../../projects';
+import TechnologyTags from '../TechnologyTags';
+import GalleryControls from './GalleryControls';
 import styles from './Projects.module.css';
 
-export default function Projects() {
+const trackId = 'proyectos-galeria';
+const wideImageSizes = '(min-width: 1740px) and (pointer: fine) 870px, (min-width: 1024px) and (pointer: fine) 51vw, (min-width: 1340px) 896px, (min-width: 768px) 68vw, 92vw';
+const imageSizes: Record<string, string> = {
+	'mi-medicacion': '(min-width: 600px) 395px, 74vw',
+	'gifs-app': '(min-width: 720px) 530px, 80vw',
+};
+
+export default function Projects({
+	projects,
+	copy,
+}: {
+	projects: readonly Project[];
+	copy: Dictionary['projectsSection'];
+}) {
 	return (
 		<section className={styles.section} id="proyectos" aria-labelledby="proyectos-titulo">
-			<h2 className={`section-title ${styles.heading}`} id="proyectos-titulo" data-reveal data-text-fill><span className="fill-ink">Proyectos<br />seleccionados</span><span> (02)</span></h2>
-			<div className={styles.grid}>
-				{projects.map((project, index) => (
-					<article className={project.caseUrl ? styles.feature : styles.secondary} key={project.id} data-surface data-reveal>
-						<div className={styles.copy}>
-							<span className={styles.number}><ScrambleText trigger="enter">{`0${index + 1} /`}</ScrambleText></span><h3>{project.title}</h3>
-							<p>{project.summary}</p>
-							<div className={styles.links}>
-								{project.caseUrl && <Link href={project.caseUrl}>Leer el caso</Link>}
-								{project.demoUrl && <a href={project.demoUrl}>Probar DTF Sheet <span aria-hidden="true">↗</span></a>}
-								{project.repositoryUrl && <a href={project.repositoryUrl}>Ver código en GitHub <span aria-hidden="true">↗</span></a>}
-							</div>
-						</div>
-						{project.image && <figure className={styles.preview} data-reveal data-scroll-preview>
-							<Link href={project.caseUrl ?? project.repositoryUrl ?? "#"} className={styles.previewLink} data-tilt aria-label={`Ver proyecto ${project.title}`}>
-							<Image
-								src={project.image.src}
-								alt={project.image.alt}
-								width={project.image.width}
-								height={project.image.height}
-								loading="lazy"
-								sizes={project.caseUrl
-									? '(min-width: 1024px) 62vw, 91vw'
-									: '(min-width: 1024px) 34vw, 91vw'}
-							/>
-							<span className={styles.previewLabel} aria-hidden="true">Ver proyecto <span>↗</span></span>
-							</Link>
-						</figure>}
-					</article>
-				))}
+			<div className={styles.header}>
+				<h2 className="section-title" id="proyectos-titulo" data-reveal="line" data-text-fill>
+					<span className="fill-ink">{copy.title}</span>
+				</h2>
+				<div className={styles.tools}>
+					<GalleryControls trackId={trackId} labels={copy.controls} />
+				</div>
+			</div>
+			<div className={styles.viewport}>
+				<div className={styles.track} id={trackId}>
+					<ol className={styles.list} role="list">
+						{projects.map((project, index) => {
+							const image = project.heroImage ?? project.image;
+							const destination = project.caseUrl ?? project.demoUrl ?? project.repositoryUrl;
+							const artwork = image && (
+								<span className={styles.reveal} data-reveal-part="image">
+									<span className={styles.plane}>
+										<Image
+											{...image}
+											alt={image.alt}
+											loading="lazy"
+											sizes={imageSizes[project.id] ?? wideImageSizes}
+										/>
+									</span>
+								</span>
+							);
+							return (
+								<li className={styles.card} key={project.id} data-project={project.id} data-reveal="group">
+									<article className={styles.project} aria-labelledby={`galeria-${project.id}`}>
+										<div className={styles.copy}>
+											<span className={styles.number} aria-hidden="true" data-reveal-part="copy">{formatProjectNumber(index)} /</span>
+											<h3 id={`galeria-${project.id}`} data-reveal-part="copy">{project.title}</h3>
+											<p data-reveal-part="copy">{project.summary}</p>
+											<div className={styles.technologies} data-reveal-part="copy">
+												<TechnologyTags technologies={project.mainTechnologies} label={copy.coreTechnologiesLabel} />
+											</div>
+											<div className={styles.links} data-reveal-part="copy">
+												{project.caseUrl && <Link href={project.caseUrl}>{copy.readCase}</Link>}
+												{project.demoUrl && <a href={project.demoUrl}>{copy.tryProjectPrefix} {project.title} <span aria-hidden="true">↗</span></a>}
+												{project.repositoryUrl && <a href={project.repositoryUrl}>{copy.viewCode} <span aria-hidden="true">↗</span></a>}
+											</div>
+										</div>
+										{artwork && (
+											<figure className={styles.media} data-scroll-preview data-tilt>
+												{destination ? (
+													<Link className={styles.imageLink} href={destination} aria-label={`${copy.viewProjectAriaPrefix} ${project.title}`}>
+														{artwork}
+													</Link>
+												) : artwork}
+											</figure>
+										)}
+									</article>
+								</li>
+							);
+						})}
+					</ol>
+				</div>
 			</div>
 		</section>
 	);

@@ -1,0 +1,169 @@
+# Portfolio V2 · Progreso
+
+| Fase | Estado | Resultado |
+|---|---|---|
+| **0 · Auditoría** | Completada | Se documentaron la arquitectura, el sistema visual, los componentes reutilizables y las mediciones históricas. [Auditoría](portfolio_v2_audit.md) |
+| **1 · Dirección artística y planificación** | Completada | Se aprobó el plan para el catálogo de cuatro proyectos y se definieron la composición del hero, la galería, las rutas de los casos y la cadencia de validación. [Plan](portfolio_v2_plan.md) |
+| **2.0 · Preparación de recursos gráficos** | Completada | Se revisaron y clasificaron las 11 capturas. Se prepararon 10 WebP, dos portadas y las rutas estáticas para la medición inicial. |
+| **Medición inicial previa a la Fase 2.1** | Completada | Una build de producción y cinco muestras por perfil. [Línea base del Hero](portfolio_v2_baseline.md) |
+| **2.1 · Hero cinematográfico** | Completada | Tres planos en escritorio y una captura DTF estática en móvil. Comprobaciones focalizadas en Chrome. |
+| **2.2 · Navbar flotante** | Completada | Barra centrada e indicador de sección activa con navegación por anclas. |
+| **3 · Galería inmersiva** | Completada | Cuatro proyectos en orden editorial, con pista horizontal nativa en escritorio y lectura vertical en táctil. |
+| **4 · Casos y stack tecnológico** | Completada | Cuatro casos conectados con un layout de servidor, tecnologías verificadas, metadatos y navegación desde la galería. |
+| **5.1 · Refinamiento profesional y visual** | Completada | Presentación actualizada, Hero refinado, contador de galería y portada real de Mi medicación con datos ficticios. |
+| **5.2 · Motion Design** | Completada | Secuencias coordinadas, control de puntero compartido y cortina de rutas refinada. |
+| **6.3.1 · Identidad cromática dinámica** | Completada | Fondo interpolado en scroll (`#EBEBEB` → `#AAAAAA` → `#444444` → `#0C0C0C`) con contraste WCAG AA (`>= 4,60:1`), casos fijos en `#EBEBEB` y eliminación del tema manual. |
+| **6.3.2 · Internacionalización ES/EN** | Completada | Rutas estáticas `[lang]` (`/` y `/en`), `proxy.ts` con prioridad de URL explícita, diccionarios tipados sin dependencias, selector `ES`/`EN` en navbar y SEO bilingüe. |
+
+## Fase 2.0 · Inventario de capturas
+
+La entrega contenía cinco capturas de Motor Explorer 3D, dos de Mi medicación y cuatro de DTF Sheet Builder Pro. Las rutas de la tabla son relativas a `public/projects/`. Los WebP conservan los píxeles de ancho y alto de sus PNG de origen.
+
+| Archivo | Pantalla y uso previsto | Dimensiones | Bytes |
+|---|---|---:|---:|
+| `motor-explorer-3d/cover.webp` | Vista panorámica del motor Volkswagen V6. Portada para hero y galería. | 1903 × 902 | 88 758 |
+| `motor-explorer-3d/engine-catalog.webp` | Catálogo de motores. Caso. | 1073 × 910 | 101 578 |
+| `motor-explorer-3d/technical-blueprint.webp` | Plano técnico interactivo. Caso. | 1063 × 895 | 93 988 |
+| `motor-explorer-3d/dohc-engine-simulator.webp` | Vista completa del simulador DOHC. Caso. | 1057 × 907 | 63 422 |
+| `motor-explorer-3d/turbocharger-close-up.webp` | Primer plano del turbocompresor en el simulador. Detalle para el caso. | 1123 × 895 | 80 886 |
+| `medication-checklist/cover.webp` | Calendario mensual anonimizado. Portada para hero y galería, y referencia visual para el caso. | 561 × 513 | 5 026 |
+| `dtf-sheet/multi-design-sheet-editor.webp` | Editor con una plancha de varios diseños. Candidata para el hero de escritorio y la galería. | 1895 × 907 | 208 660 |
+| `dtf-sheet/single-design-editor.webp` | Editor con un solo diseño. Caso. | 1905 × 909 | 112 582 |
+| `dtf-sheet/layout-comparison.webp` | Comparación de distribuciones. Caso. | 768 × 834 | 60 600 |
+| `dtf-sheet/sheet-configuration.webp` | Detalle de configuración de plancha. Caso. | 312 × 732 | 32 982 |
+
+La captura heredada `dtf-plancha-final.webp` queda como candidata para el hero móvil por su composición vertical. Gifs App mantiene `gifs-buscador.webp` como captura de galería.
+
+### Privacidad
+
+- Se excluyeron ambos PNG originales de Mi medicación del directorio público. La captura del checklist y las notificaciones mostraba estados de uso, datos del último chequeo e identificadores de dispositivos. Se requiere una nueva captura de demostración para mostrar esa pantalla.
+- El original del calendario contenía registros de cumplimiento y fechas asociadas. La portada WebP conserva la estructura de la interfaz y cubre con máscaras opacas los periodos y celdas asociados a registros, la fecha del detalle y los estados diarios. Se revisó visualmente el WebP resultante. La portada no incorpora datos de ejemplo nuevos.
+- Los 11 PNG originales se conservaron con nombres descriptivos en `build/phase20-originals/`, fuera de `public/` y en un directorio ignorado por Git.
+
+### Recursos estáticos y referencias
+
+- **DTF Sheet Builder Pro y Gifs App.** El catálogo y el caso de DTF apuntan a `/projects/`. Se recuperaron de Git las tres capturas heredadas de DTF y el PNG histórico de Gifs App que faltaban en la carpeta de destino. El PNG histórico se conserva como recurso sin referencias activas.
+- **HeroOrbit.** Se actualizaron las precargas y las referencias CSS de los fallbacks de escritorio y móvil.
+- **CV.** El enlace de descarga y la comprobación de existencia usan la nueva ubicación dentro de `public/projects/`.
+- **Otros recursos.** Se conservaron los SVG trasladados, sin referencias activas en la aplicación. Se comprobaron las rutas afectadas y se verificó que los 13 recursos heredados dentro de `public/projects/` coincidan byte por byte con la versión de Git.
+
+## Fase 2.1 · Hero cinematográfico
+
+- `app/projects.ts` incorpora DTF Sheet Builder Pro, Motor Explorer 3D, Mi medicación y Gifs App en ese orden. El caso DTF conserva su URL. `Projects.tsx` mantiene la selección anterior de la sección de proyectos mientras el nuevo catálogo alimenta el Hero.
+- `Hero.tsx` y `Hero.module.css` reservan una columna para la escena a partir de 1024 px. `HeroProjectCards.tsx` genera los `picture` en servidor con dimensiones y `sizes`. Su módulo CSS aplica perspectiva, entrada y respuesta al puntero en capas distintas. Las fuentes secundarias no se solicitan por debajo de 1024 px.
+- `HeroOrbit.module.css` coloca la órbita detrás de las capturas en escritorio. La geometría, el morphing, el ciclo adaptativo, la suspensión y el fallback se conservan.
+- Chrome local sobre el servidor de desarrollo verificó claro y oscuro en 1440 × 900 y 390 × 844, el ancho de 320 px y ambos lados del corte de 1024 px. Las imágenes se decodificaron sin solapamientos con el contenido ni desbordamiento horizontal. En móvil solo se cargó la variante DTF del Hero. Se comprobó la respuesta y el restablecimiento del tilt con ratón, el movimiento reducido, el contenido esencial sin JavaScript y la pausa y reanudación del Canvas en escritorio y móvil. El caso DTF abrió y el PDF del CV respondió con HTTP 200. El recorrido no registró errores de consola.
+- Las capturas quedaron en `build/portfolio-v2-hero-*.png`. La comparación de rendimiento con la línea base y la revisión en un teléfono físico quedan para la validación final.
+
+## Fase 2.2 · Navbar flotante
+
+- `Navbar.tsx` y su módulo CSS incorporan la marca LR., la superficie de cristal en escritorio y la variante opaca en móvil. Se conserva `ThemeSelect` y se coloca su tooltip debajo del control.
+- `ActiveSectionNav.tsx` usa `IntersectionObserver` para detectar secciones bajo la barra y un listener de resize para recalcular los límites. Los enlaces nativos mantienen los fragmentos y el historial. `aria-current="location"` identifica la sección activa y Proyectos como sección padre en el caso DTF.
+- `globals.css` y `Hero.module.css` comparten el espacio de la barra para calcular el margen de desplazamiento de las anclas y la altura mínima del Hero. `ScrambleText.tsx` y `ScrambleMotion.tsx` limitan el scramble de navegación al puntero fino.
+- Chrome en servidor de desarrollo verificó los temas claro y oscuro a 1440 y 390 px, y la variante oscura a 320 px. Se comprobaron controles de al menos 44 × 44 px, foco visible, activación por teclado, encabezados visibles al abrir anclas, Atrás y Adelante, indicador durante el scroll, movimiento reducido y persistencia del tema. Proyectos quedó activo en el caso DTF y los enlaces siguieron funcionando sin JavaScript. También se comprobó Contacto al final de un viewport alto y al redimensionar.
+- Las capturas individuales y el montaje `build/portfolio-v2-navbar-review.png` quedaron en el directorio local ignorado por Git.
+
+## Fase 3 · Galería inmersiva
+
+- `Projects.tsx` y su CSS Module muestran los cuatro proyectos de `app/projects.ts`. DTF abre con la captura panorámica del editor, Mi medicación usa la imagen anonimizada y Gifs App conserva su identificación como proyecto de curso. Las capturas mantienen sus proporciones y cargan de forma diferida. Las imágenes y los textos enlazan al caso DTF o a los destinos externos confirmados.
+- `GalleryControls.tsx` concentra las flechas, el progreso, la detección de desbordamiento y el ajuste de foco. El scroll es nativo con ajuste por proximidad desde 1024 px con puntero fino. La rueda vertical sigue moviendo la página.
+- La entrada reutiliza `Reveal`. La máscara, la inclinación de `MotionInteractions` y el parallax se aplican en capas distintas. `ScrollMotion.tsx` se reserva para navegadores sin scroll timelines y conserva la alternativa de relleno tipográfico existente.
+- Chrome local verificó ambos temas a 1440 y 390 px, la composición vertical a 1280 px con puntero grueso y el desplazamiento nativo sin JavaScript a 1024 px. Se verificaron decodificación y proporciones, destinos de los cuatro proyectos, apertura del caso DTF, Tab y foco visible, flechas y extremos, progreso, resize, rueda vertical y movimiento reducido. La prueba de la alternativa de scroll confirmó que se retira al reducir el movimiento. El recorrido final no registró errores de consola.
+- Las capturas individuales y el montaje `build/portfolio-v2-gallery-review.png` quedaron en el directorio local ignorado por Git.
+
+## Fase 4 · Casos y stack tecnológico
+
+- `ProjectCaseLayout` comparte cabecera, etiquetas, figuras, stack y navegación. DTF mantiene su URL, el contenido previo y `#proceso`. Se agregaron las cuatro capturas nuevas de DTF y las cuatro vistas secundarias de Motor Explorer 3D. Mi medicación usa únicamente el calendario anonimizado. Gifs App conserva su ficha breve de formación.
+- `app/projects.ts` reúne los destinos y las tecnologías. DTF Sheet y Mi medicación se verificaron contra los manifiestos y la documentación de los checkouts locales `485b110` y `b610d9c`. Sus repositorios no respondieron al acceso anónimo y sus casos muestran solo el enlace a la aplicación. Para Motor Explorer 3D y Gifs App se verificaron los repositorios y sus demos declaradas. [Motor Explorer 3D](https://github.com/Laureanorosales/Motor-Explorer-3D) · [Gifs App](https://github.com/Laureanorosales/03-gifs-app)
+- La galería incorpora de tres a cuatro etiquetas y enlaces a los casos, además de los destinos externos confirmados. El sitemap y la cortina usan el catálogo. La cortina muestra el número y título al navegar entre casos y «LR.» al volver a la galería.
+- En Chrome local se verificaron las cuatro rutas, destinos externos, canonical, Open Graph, sitemap, navegación por teclado e historial, carga de las 14 imágenes y cortina con y sin movimiento reducido. Se revisaron claro y oscuro a 1440 y 390 px, y el contenido inicial sin JavaScript a 320 px. Las capturas se guardaron en `build/portfolio-v2-case-*.png` y el montaje en `build/portfolio-v2-cases-review.png`.
+
+## Fase 5.1 · Refinamiento profesional y visual
+
+- `app/profile.ts` comparte el título profesional y la descripción actualizados entre el Hero y los metadatos. «Explorar proyectos» lleva a la galería. Perfil explica el uso de agentes de programación en proyectos propios.
+- La escena de escritorio separa los planos estáticos, amplía Motor Explorer 3D y ajusta la sombra según el plano. DTF sigue en primer plano y la variante móvil usa una sola tarjeta.
+- La galería alinea el inicio de la pista con el título, compacta su espaciado y añade el contador `01 / 04`. El contador sigue el punto de ajuste más próximo. El progreso sigue el desplazamiento horizontal efectivo. Las etiquetas se ampliaron a 14 px y Gifs App conserva un título de menor escala.
+- Mi medicación usa `public/projects/medication-checklist/cover-demo.webp` (576 × 626 px, 23 860 bytes) en el Hero de escritorio, la galería y su caso. Se capturó la aplicación real en un checkout local aislado, sin credenciales ni conexión a una base de datos. La sesión de Chrome usó exclusivamente registros ficticios y un calendario de agosto de 2030. La portada anonimizada histórica se conserva en `public/`.
+- `AGENTS.md` establece `build/screenshots/fase-<número>/` para las capturas de revisión. La regla `/build` de `.gitignore` cubre esa carpeta y Git no lista capturas versionadas allí. El inventario de imágenes situadas directamente en `build/` devolvió cero archivos. En este checkout no hay capturas antiguas en esa ubicación que se puedan borrar.
+- Chrome local verificó Hero y galería a 1440 y 390 px en ambos temas y revisó los anchos de 1024 y 320 px. Se confirmaron la alineación y ausencia de desbordamiento, el CTA por teclado, los cuatro estados del contador, los extremos y progreso, el foco al volver a un proyecto, los destinos de galería y casos y la carga de la portada ficticia. Las capturas útiles se guardaron en `build/screenshots/fase-5.1/`.
+
+### Recursos pendientes
+
+- La demo de Gifs App responde, pero la búsqueda devuelve HTTP 401 de Giphy. Mantener la captura vigente hasta disponer de una demo con búsquedas operativas o una captura real de resultados.
+- Preparar capturas adicionales del checklist y las notificaciones de Mi medicación con datos ficticios si se amplía la galería del caso.
+- Confirmar URLs públicas de código para DTF Sheet y Mi medicación si se decide enlazarlas en el portfolio.
+
+## Fase 5.2 · Motion Design
+
+- En el Hero, las entradas del nombre y las tarjetas tenían tiempos independientes y la opacidad sobre el contenedor 3D podía aplanar la perspectiva durante la entrada. Se sincronizaron las entradas con un ritmo compartido. La sombra y el fundido viven en el marco, y el parallax se aplica a una capa por plano. En móvil se centra la única captura DTF y se atenúa HeroOrbit detrás del texto. La órbita conserva su ciclo adaptativo y la suspensión fuera de vista.
+- `MotionInteractions` comparte una muestra de puntero por cuadro entre spotlight, perspectiva, parallax y magnetismo. El desplazamiento magnético se aplica a las etiquetas interiores para conservar la geometría de los enlaces. `ScrambleMotion` se aplica solo al pasar un puntero fino por los enlaces seleccionados, con restablecimiento al salir.
+- `Reveal` marca cada grupo una vez. Los estilos compartidos coordinan títulos, máscara de imagen, copia y etiquetas. La galería mantiene scroll horizontal nativo y usa una capa de parallax distinta del tilt. Perfil prolonga la progresión de tinta, con `ScrollMotion` como alternativa cuando faltan scroll timelines.
+- `RouteCurtain` reutiliza el catálogo y anima la traslación con Web Animations API. Las navegaciones cliente no esperan a que termine la cortina. Las cargas directas y el movimiento reducido muestran el destino de inmediato.
+- En Chrome local se verificaron escritorio y móvil en ambos temas, parallax por profundidad, pausa y reanudación de la órbita, tilt y reset, foco y cajas de activación estables, entrada de galería, tinta de Perfil y movimiento reducido en vivo. Se comprobaron navegación por teclado, enlaces directos, Atrás y Adelante, duración de cortina y contenido sin JavaScript. Las capturas quedaron en `build/screenshots/fase-5.2/`.
+- La comparación con la línea base, la validación integral y la revisión en un teléfono físico quedan para la Fase 6.
+
+## Fase 6 · Optimización y validación final
+
+- Se corrigieron un error de tipos de `ActiveSectionNav`, cinco advertencias de lint, una navegación con fragmentos duplicados desde los casos, la cabecera de descarga del CV y la imagen Open Graph ausente en portada. TypeScript, lint, build estática y recorridos de producción pasaron. El repositorio no define una suite de aplicación versionada. Se reutilizó la comprobación local de movimiento y se amplió el recorrido con Playwright y axe-core.
+- El diagnóstico atribuyó el coste sostenido al Canvas de HeroOrbit. Se precalcularon las fases fijas de sus partículas y se conservaron su geometría, efectos y suspensión. Se repitieron las comparaciones con cinco muestras por perfil y se registró una referencia Lighthouse.
+- Se probaron las cinco rutas HTML en seis anchos y ambos temas, además de navegación, teclado, tacto emulado, movimiento reducido, carga sin JavaScript, SEO y privacidad. Se verificaron los destinos de las demos y los enlaces públicos de GitHub. Se confirmó Giphy HTTP 401 como incidencia externa. LinkedIn restringió la verificación automatizada. Sigue pendiente la revisión en un teléfono físico.
+- Resultados, correcciones y recomendación en el [informe final](portfolio_v2_final_qa.md). Evidencias en `build/screenshots/fase-6/` y `build/reports/fase-6/`. La rama queda pendiente de revisión y aprobación final.
+
+### Correcciones de galería y navegación
+
+- La galería usa scroll horizontal nativo y CSS Scroll Snap. Sus tarjetas de 74 %, 82 % y 88 % de ancho y los márgenes negativos de la pista dejaban ver parte del proyecto siguiente. Cada tarjeta ahora ocupa el ancho completo en escritorio y encaja con el borde del área recortada. Se ocultó la barra nativa inferior y se conservaron los divisores editoriales, el contador, las flechas y la lista vertical móvil.
+- La marca LR. ahora desplaza al tope en portada con scroll suave, o de inmediato si se prefiere movimiento reducido. Desde un caso usa la navegación cliente de Next.js, conserva la cortina y coloca la portada en el tope al llegar. El enlace tiene el nombre accesible «Volver al inicio».
+- Pasaron TypeScript, lint focalizado y la prueba de Chrome con Playwright. Se comprobó el encaje de los cuatro proyectos con flechas, contador, foco y redimensionado a 1440 y 1024 px. A 390 y 320 px emulados se verificó la lista vertical sin desbordamiento. LR. respondió al clic, a Enter desde un caso y al toque en móvil. Se verificaron el tope, ambos modos de movimiento y la cortina. Las capturas quedaron en `build/screenshots/fase-6-fixes/`.
+
+## Fase 6.3.1 · Identidad cromática dinámica
+
+### Archivos creados, modificados y eliminados
+
+- **Creado:** `app/chromatic.ts` (paradas `#EBEBEB`, `#AAAAAA`, `#444444`, `#0C0C0C`, cálculo de luminancia relativa WCAG 2.1, resolución de contraste mínimo y aplicación de variables CSS sobre `:root`).
+- **Modificados:** `app/components/ScrollMotion.tsx`, `app/globals.css`, `app/layout.tsx`, `app/components/Hero/HeroOrbit.module.css`, `app/components/Navbar/Navbar.tsx`, `app/components/Navbar/Navbar.module.css`.
+- **Eliminados:** `app/theme.ts`, `app/components/Navbar/ThemeSelect.tsx`.
+
+### Decisiones técnicas
+
+- **Contraste WCAG AA garantizado en todo el recorrido:** la polaridad (`data-tone="light" | "dark"`) se calcula comparando el contraste real contra `#000000` y `#FFFFFF` (cruce entre `#767676` y `#757575`). Las superficies (`--surface`, `--surface-raised`, `--accent-soft`) se desplazan suavemente cerca del cruce para no bajar de la luminancia de referencia, y un solver exacto ajusta `--text` y `--muted` para sostener un mínimo de `4,60:1` sobre todas las superficies en los 224 niveles de gris (`#0C0C0C` a `#EBEBEB`), sin interpolar tintas a través de gris medio.
+- **Cero re-renders de React en scroll:** `ScrollMotion.tsx` cachea las posiciones de `#proyectos`, `#skills` y `#contacto` mediante `ResizeObserver` y `resize`, lee solo `window.scrollY` en `requestAnimationFrame` y escribe variables en `:root` únicamente cuando cambia el valor cuantizado.
+- **Movimiento reducido y casos individuales:** con `prefers-reduced-motion: reduce` se desactiva la interpolación continua y se aplican paradas discretas por sección vía `IntersectionObserver`. Los casos individuales (`/proyectos/*`) mantienen superficie fija `#EBEBEB` (`data-tone="light"`).
+- **Eliminación del tema manual:** se quitaron `ThemeSelect`, `themeBootstrap`, `data-theme`, `portfolio-theme` y `prefers-color-scheme`. La tercera columna de `Navbar` conserva el slot vacío de `44 × 44 px` (`.localeSlot`) reservado para el selector `ES/EN`.
+
+### Comprobaciones realizadas
+
+- Verificación matemática de `app/chromatic.ts` sobre los 224 niveles (`12..235`): contraste mínimo `4,60:1` en `--text` y `--muted` sobre `bg`, `surface`, `surfaceRaised` y `accentSoft`, y `16,87:1` en botones primarios (`--accent` / `--on-accent`).
+- `npx tsc --noEmit`, `npm run lint` y `npm run build` sin errores ni advertencias (10 rutas estáticas generadas).
+- Comprobación en Chrome headless contra `next start`: paradas exactas en portada (`#ebebeb`, `#aaaaaa`, `#444444`, `#0c0c0c`), reversibilidad al volver con `LR.`, parada discreta con `prefers-reduced-motion: reduce`, fondo fijo `#ebebeb` en `/proyectos/dtf-sheet` (tope y pie), vistas móviles (`390 × 844`) y cero errores de consola. Capturas guardadas en `build/screenshots/fase-6.3.1/`.
+
+### Pendientes
+
+- **Fase 6.3.2:** internacionalización `ES / EN` con rutas estáticas `[lang]`, `proxy.ts`, diccionarios tipados, selector `ES/EN` en `.localeSlot`, prioridad de URLs explícitas, nombre propio «Mi medicación» y etiqueta `Download CV (ES)`.
+- **Fase 6.3.3:** auditoría completa (contraste integral, accesibilidad, rendimiento, revisión visual multiviewport y actualización final de `docs/portfolio_v2_design.md`).
+
+## Fase 6.3.2 · Internacionalización ES/EN
+
+### Archivos creados, modificados y reubicados
+
+- **Creados:** `proxy.ts`, `app/i18n/config.ts`, `app/i18n/routing.ts`, `app/i18n/types.ts`, `app/i18n/es.ts`, `app/i18n/en.ts`, `app/i18n/index.ts`, `app/components/Navbar/LanguageSelect.tsx`.
+- **Reubicados y localizados:** `app/layout.tsx` → `app/[lang]/layout.tsx`, `app/page.tsx` → `app/[lang]/page.tsx`, `app/proyectos/*` → `app/[lang]/proyectos/*` (`ProjectCaseLayout.tsx`, `Case.module.css`, `dtf-sheet`, `motor-explorer-3d`, `mi-medicacion`, `gifs-app`).
+- **Modificados:** `app/projects.ts`, `app/sitemap.ts`, `app/components/Navbar/Navbar.tsx`, `app/components/Navbar/Navbar.module.css`, `app/components/Navbar/ActiveSectionNav.tsx`, `app/components/Navbar/HomeLink.tsx`, `app/components/ScrollMotion.tsx`, `app/components/RouteCurtain.tsx`, `app/components/Hero/Hero.tsx`, `app/components/Projects/Projects.tsx`, `app/components/Projects/GalleryControls.tsx`, `app/components/Skills/Skills.tsx`, `app/components/Contact/Contact.tsx`, `app/components/Footer/Footer.tsx`, `app/components/TechnologyTags.tsx`.
+
+### Decisiones técnicas
+
+- **Diccionarios nativos sin dependencias externas:** `app/i18n/es.ts` y `app/i18n/en.ts` implementan `Dictionary` con `satisfies`, validados en compilación por TypeScript estricto y consumidos en Server Components; solo las etiquetas mínimas pasan a las islas cliente (`ActiveSectionNav`, `GalleryControls`, `HomeLink`, `LanguageSelect`).
+- **Rutas estáticas `[lang]` y `proxy.ts`:** `generateStaticParams` prerrenderiza las 15 rutas (`es` y `en` para portada y 4 casos). `proxy.ts` reescribe `/` y `/proyectos/*` a `/es/*` internamente, redirige `/es/*` (308) a las rutas canónicas sin prefijo para evitar indexación duplicada, honra la cookie `portfolio-locale=en` únicamente en el entrypoint raíz `/` (307 a `/en`), y da prioridad siempre a las URLs explícitas (`/en`, `/en/proyectos/*`, `/proyectos/*`). El `matcher` excluye `_next/*`, `/projects/*`, `favicon.ico`, `robots.txt`, `sitemap.xml` y archivos con extensión.
+- **Selector `ES / EN` y continuidad visual:** `LanguageSelect.tsx` ocupa el slot de `44 × 44 px` en la navbar mostrando el código del idioma activo (`ES` / `EN`), persiste `portfolio-locale` y navega con `scroll: false` conservando ruta, consulta y fragmento. `RouteCurtain.tsx` compara rutas normalizadas con `stripLocale` para omitir la cortina cuando solo cambia el idioma. `ScrollMotion.tsx` usa `isHomePath` para mantener intacto el motor cromático de Fase 6.3.1 en `/` y `/en`, y el fondo fijo `#EBEBEB` en los casos.
+- **Criterio de traducción:** nombres propios de proyectos conservados (incluido «Mi medicación»), etiqueta `Download CV (ES)` en inglés apuntando al PDF vigente, sin contenido profesional inventado.
+
+### Comprobaciones realizadas
+
+- `npx next typegen`, `npx tsc --noEmit`, `npm run lint` (0 errores, 0 advertencias) y `npm run build` (15 páginas estáticas/SSG + Proxy).
+- Verificación HTTP sobre `next start`: `/` (200), `/` con cookie `en` (307 → `/en`), `/proyectos/dtf-sheet` con cookie `en` (200), `/en` y `/en/proyectos/dtf-sheet` con cookie `es` (200), `/es` y `/es/proyectos/dtf-sheet` (308 a rutas canónicas), `/projects/Laureano_Rosales_CV.pdf` (200 con `Content-Disposition`), `/projects/hero-orbit.webp`, `/robots.txt` y `/sitemap.xml` (200, con ES+EN y sin URLs `/es`).
+- Verificación en Chrome headless: `html lang` (`es-AR` / `en`), `canonical`, `hreflang` (`es-AR`, `en`, `x-default`), `og:locale` (`es_AR` / `en_US`), conmutación ES↔EN desde portada y desde caso con persistencia de cookie, motor cromático y `LR.` en `/en`, navbar en una fila a `320 px` (`44 × 44 px`, sin desbordamiento) y cero errores de consola/hidratación. Capturas guardadas en `build/screenshots/fase-6.3.2/`.
+
+### Pendientes
+
+- **Fase 6.3.3:** auditoría integral (accesibilidad con axe-core, contraste en todos los viewports, rendimiento/LCP, verificación completa de los 4 casos en ambos idiomas y actualización final de `docs/portfolio_v2_design.md`).
+
+El trabajo anterior al plan de Portfolio V2 está en el [historial de implementación](portfolio_v1_progress.md) y el [informe histórico de QA](portfolio_v1_final_qa.md).

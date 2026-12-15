@@ -1,0 +1,137 @@
+.scene {
+	width: min(55vw, 12rem);
+	margin: clamp(1rem, 4vw, 1.75rem) auto 0;
+	pointer-events: none;
+}
+
+.frame {
+	display: block;
+	border: 1px solid var(--line);
+	background: var(--surface);
+}
+
+.frame img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.motor,
+.medication {
+	display: none;
+}
+
+@media (min-width: 1024px) {
+	.scene {
+		position: relative;
+		grid-area: 1 / 2 / span 3;
+		align-self: center;
+		width: 100%;
+		height: clamp(23rem, 34vw, 32rem);
+		margin: 0;
+		perspective: 1100px;
+	}
+
+	.slot {
+		display: block;
+		position: absolute;
+		transform-style: preserve-3d;
+	}
+
+	.primary {
+		z-index: 3;
+		top: 37%;
+		left: 4%;
+		width: 75%;
+		--shadow: 0 22px 42px rgb(0 0 0 / .23), 0 4px 10px rgb(0 0 0 / .12);
+		--depth: 40px;
+		--pitch: 7deg;
+		--yaw: -13deg;
+		--roll: -5deg;
+		--entry-delay: calc(var(--hero-beat) * 3);
+		--parallax: 1;
+	}
+
+	.motor {
+		z-index: 1;
+		top: 0;
+		right: 3%;
+		width: 64%;
+		--depth: -48px;
+		--pitch: 13deg;
+		--yaw: -17deg;
+		--roll: 7deg;
+		--entry-delay: calc(var(--hero-beat) * 4);
+		--parallax: .38;
+	}
+
+	.medication {
+		z-index: 2;
+		top: 70%;
+		right: 4%;
+		width: 33%;
+		--depth: -25px;
+		--pitch: 9deg;
+		--yaw: -12deg;
+		--roll: 8deg;
+		--entry-delay: calc(var(--hero-beat) * 5);
+		--parallax: .62;
+	}
+
+	.entry,
+	.drift,
+	.plane {
+		transform-style: preserve-3d;
+	}
+
+	.plane {
+		transform: translateZ(var(--depth)) rotateX(var(--pitch)) rotateY(var(--yaw)) rotateZ(var(--roll));
+	}
+
+	.frame {
+		box-shadow: var(--shadow, 0 14px 30px rgb(0 0 0 / .18), 0 3px 8px rgb(0 0 0 / .09));
+	}
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+	.entry {
+		animation: settle 720ms var(--ease-out) var(--entry-delay) backwards;
+	}
+	.frame { animation: ink-in 720ms var(--ease-out) var(--entry-delay) backwards; }
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+	.scene {
+		pointer-events: auto;
+	}
+
+	.drift {
+		transform: translate3d(calc(var(--depth-x, 0px) * var(--parallax)), calc(var(--depth-y, 0px) * var(--parallax)), 0);
+		transition: transform 360ms var(--ease-out);
+	}
+
+	.frame {
+		transform: rotateX(calc(var(--tilt-x, 0deg) * .3 * var(--parallax))) rotateY(calc(var(--tilt-y, 0deg) * .3 * var(--parallax)));
+		transition: transform 360ms var(--ease-out);
+	}
+}
+
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+	.primary .entry { animation: settle 440ms var(--ease-out) calc(var(--hero-beat) * 4) backwards; }
+	.primary .frame { animation: ink-in 440ms var(--ease-out) calc(var(--hero-beat) * 4) backwards; }
+}
+
+@keyframes settle {
+	from {
+		transform: translate3d(0, 15px, 0);
+	}
+
+	to {
+		transform: none;
+	}
+}
+
+@keyframes ink-in {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}

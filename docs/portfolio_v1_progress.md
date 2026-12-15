@@ -2,7 +2,7 @@
 
 ## Refinamiento visual posterior
 
-- Se revisaron `PLAN.md`, `AGENTS.md` y la skill `frontend-design`. La dirección actual combina una base grafito o gris claro, superficies diferenciadas y acentos violeta. El hero incorpora disponibilidad, nombre a gran escala y una composición digital inspirada en piezas sobre un lienzo.
+- Se revisaron `portfolio_v1_plan.md`, `AGENTS.md` y la skill `frontend-design`. La dirección actual combina una base grafito o gris claro, superficies diferenciadas y acentos violeta. El hero incorpora disponibilidad, nombre a gran escala y una composición digital inspirada en piezas sobre un lienzo.
 - Se rediseñaron la navegación, botones, tarjetas de proyectos y perfil. DTF Sheet domina la grilla y Gifs App utiliza una superficie secundaria. El perfil reúne frontend, inteligencia artificial, Excel y diseño gráfico en una composición adaptable. El caso conserva su contenido y recibió ajustes de ritmo y presentación de imágenes.
 - Se generaron tres ilustraciones originales para una plancha de demostración y se capturó la aplicación real en ejecución. Las imágenes `public/dtf-editor-final.webp`, `public/dtf-plancha-final.webp` y `public/dtf-exportacion-final.webp` corresponden al mismo ejemplo. Los diseños se generaron a resolución suficiente para evitar las advertencias de resolución en la exportación. Son piezas de muestra, no proyectos adicionales.
 - Archivos modificados en esta etapa: `app/globals.css`, `app/projects.ts`, los componentes y estilos de Hero y Skills, estilos de Navbar y Projects, `Projects.tsx`, y la página y estilos del caso. Se sustituyeron las tres capturas de DTF Sheet. Las capturas de revisión se guardaron en `build/final-{home,case}-{light,dark}-{390,1440}.png`, carpeta local ignorada por Git.
@@ -10,7 +10,7 @@
 - Verificación con Playwright y axe en ambas rutas, ambos temas y 320, 390, 768, 1024 y 1440 px, sin desbordamientos ni infracciones detectadas. Se inspeccionaron capturas de escritorio y móvil y se ajustaron la grilla del perfil, el recorte de Gifs App y la vista de la plancha. Se verificaron persistencia y seguimiento del tema, navegación al caso, demo, estado del CV, carga de imágenes y movimiento reducido. La revisión de consola en desarrollo terminó sin errores ni advertencias en el recorrido probado. Lint, TypeScript y compilación de producción correctos.
 - El CV real sigue pendiente en `public/cv.pdf`. El repositorio de DTF Sheet continúa oculto hasta confirmar su acceso público y el enlace de LinkedIn conserva la limitación de verificación anónima registrada abajo.
 
-Las cinco fases de [PLAN.md](PLAN.md) están implementadas y comprobadas sobre una compilación de producción local. El refinamiento visual queda para la siguiente sesión.
+Las cinco fases de [portfolio_v1_plan.md](portfolio_v1_plan.md) están implementadas y comprobadas sobre una compilación de producción local. El refinamiento visual queda para la siguiente sesión.
 
 ## Fases completadas
 
@@ -28,7 +28,7 @@ Las cinco fases de [PLAN.md](PLAN.md) están implementadas y comprobadas sobre u
 - Creados `app/projects.ts`, `app/theme.ts`, `app/components/Navbar/ThemeSelect.tsx` y `app/components/Reveal.tsx`.
 - Creado el caso en `app/proyectos/dtf-sheet/page.tsx` con `Case.module.css`.
 - Añadidos `app/fonts/dm-sans-latin.woff2`, `app/fonts/OFL.txt` y cuatro capturas en `public/` (`dtf-editor.webp`, `dtf-plancha.webp`, `dtf-exportacion.webp` y `gifs-buscador.webp`).
-- Actualizados `package.json`, `package-lock.json`, `README.md` y el estado de continuidad de `PLAN.md`. Eliminado `postcss.config.mjs`.
+- Actualizados `package.json`, `package-lock.json`, `README.md` y el estado de continuidad de `portfolio_v1_plan.md`. Eliminado `postcss.config.mjs`.
 
 ## Decisiones y dependencias
 
@@ -83,7 +83,7 @@ Las cinco fases de [PLAN.md](PLAN.md) están implementadas y comprobadas sobre u
 
 ## QA y preparación para producción
 
-- Se creó `DESIGN.md` a partir de las hojas de estilo implementadas y se actualizó `AGENTS.md` para exigir que las futuras modificaciones visuales respeten esa guía. `PLAN.md` y `README.md` ahora identifican el título de Técnico Superior en Desarrollo de Software que aparece en el CV.
+- Se creó `portfolio_v2_design.md` a partir de las hojas de estilo implementadas y se actualizó `AGENTS.md` para exigir que las futuras modificaciones visuales respeten esa guía. `portfolio_v1_plan.md` y `README.md` ahora identifican el título de Técnico Superior en Desarrollo de Software que aparece en el CV.
 - Tras leer el PDF real sin modificarlo, se afinó la presentación: el hero identifica la formación técnica y el aprendizaje continuo; el perfil menciona Codex, Antigravity, skills y los modelos ChatGPT y Gemini. Se añadió Mendoza, Argentina, junto al indicador profesional. El CV existente se sirve en `/Laureano_Rosales_CV.pdf`; se corrigió la documentación que todavía lo ubicaba en `/cv.pdf` o lo marcaba pendiente.
 - Se completaron los metadatos canónicos y Open Graph/Twitter de portada y caso. Se añadieron `app/sitemap.ts` y `app/robots.ts`. Favicon: `app/favicon.ico`.
 - En Playwright con `next start`, las 32 combinaciones de dos rutas, dos temas y ocho resoluciones (1920×1080, 1440×900, 1366×768, 1024×768, 768×1024, 390×844, 360×800 y 320×800) pasaron sin desbordamiento, imágenes rotas, texto alternativo faltante, controles sin nombre, área táctil pequeña del tema ni jerarquía incorrecta de H1. Se guardaron capturas completas en `build/final-*.png`.
@@ -92,13 +92,13 @@ Las cinco fases de [PLAN.md](PLAN.md) están implementadas y comprobadas sobre u
 - Medición local orientativa en Chromium, sin limitación de red: portada LCP 52 ms y CLS 0; caso LCP 20 ms y CLS 0. DM Sans y las imágenes de ambas rutas cargaron. Consola y errores de página limpios.
 - Auditoría del destino público: la portada de Vercel responde 200, pero es una versión anterior (título «Laureano Rosales — Frontend Developer»). `/proyectos/dtf-sheet`, `/sitemap.xml` y `/robots.txt` responden 404. No se hizo push ni despliegue. La compilación local está lista; la URL pública necesita recibir esta versión por el proceso de publicación autorizado.
 - La captura actual de Gifs App representa el buscador y sus búsquedas previas sin resultados. No se sustituyó por la imagen local de procedencia no verificable: `gifsapp.io` no resuelve por DNS en este entorno. La imagen conserva texto alternativo que describe lo visible; conseguir una captura verificada con resultados queda como mejora opcional.
-- El estado de riesgos, limitaciones y archivos modificados está en `FINAL_QA.md`. No se encontraron archivos `.env`, claves, tokens o credenciales versionados; `.env*` está ignorado. `build/` está ignorado y conserva capturas de sesiones anteriores junto con las nuevas capturas finales; no se versiona.
+- El estado de riesgos, limitaciones y archivos modificados está en `portfolio_v1_final_qa.md`. No se encontraron archivos `.env`, claves, tokens o credenciales versionados; `.env*` está ignorado. `build/` está ignorado y conserva capturas de sesiones anteriores junto con las nuevas capturas finales; no se versiona.
 
 ## Control de tema con iconos
 
 - Se reemplazó el selector por un botón monocromático con sol en tema oscuro y luna en tema claro. El control alterna temas, mantiene la elección manual en `localStorage`, sigue el tema del sistema antes de la primera elección y responde a cambios del sistema mientras la preferencia siga automática.
 - El botón conserva el espacio reservado durante la hidratación para evitar cambios de layout, usa iconos SVG inline, `aria-label` dinámico, `aria-pressed`, tooltip y foco visible. Las transiciones están limitadas a `prefers-reduced-motion: no-preference`; el área interactiva mide 44 × 44 px.
-- Lint, TypeScript, build, axe, `git diff --check`, alternancia/persistencia/preferencia del sistema/movimiento reducido y la matriz completa de escritorio/móvil finalizaron correctamente. El estado público desactualizado y la captura de Gifs App quedan documentados en `FINAL_QA.md`.
+- Lint, TypeScript, build, axe, `git diff --check`, alternancia/persistencia/preferencia del sistema/movimiento reducido y la matriz completa de escritorio/móvil finalizaron correctamente. El estado público desactualizado y la captura de Gifs App quedan documentados en `portfolio_v1_final_qa.md`.
 
 ## Publicación de la rama
 
@@ -141,7 +141,7 @@ Las cinco fases de [PLAN.md](PLAN.md) están implementadas y comprobadas sobre u
 - En cuatro combinaciones de escritorio/móvil emulado y claro/oscuro: lienzo activo, pausa fuera del hero, reanudación al volver, enlaces correctos y sin overflow (1440/390 px). El fallback WebP móvil se mantuvo al simular fallo de Canvas; con movimiento reducido, el H1 quedó disponible y el loop no inició. Se simuló visibilitychange; no se presenta como prueba de cambio real de pestaña.
 - Capturas actuales en `build/final-v4-desktop-light.png`, `build/final-v4-desktop-dark.png`, `build/final-v4-mobile-light.png` y `build/final-v4-mobile-dark.png`.
 - Muestra única Chrome/CDP de 2,3 s: 60,0 FPS y 827 ms de tareas en escritorio local sin limitación; 30,2 FPS y 1.005 ms con Pixel 7 emulado y CPU 4×. No se midió teléfono físico. El tiempo de tareas confirma consumo significativo bajo CPU restringida; no se aplicó un recorte que afectara la apariencia y no se encontró una optimización sencilla con mejora cuantificable.
-- Lint, TypeScript, build y git diff --check correctos. Ver detalles, límites y entorno en `FINAL_QA.md`.
+- Lint, TypeScript, build y git diff --check correctos. Ver detalles, límites y entorno en `portfolio_v1_final_qa.md`.
 
 ## Evolución motion creativa
 

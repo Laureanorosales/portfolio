@@ -1,13 +1,13 @@
 # Laureano Rosales · Portfolio
 
-Portfolio personal en español rioplatense. Presenta a Laureano como **Frontend Developer & AI Enthusiast** y Técnico Superior en Desarrollo de Software, con aprendizaje autodidacta continuo. Reúne proyectos de desarrollo frontend, creatividad digital y desarrollo asistido por IA, sin atribuir experiencia senior ni especialización en inteligencia artificial.
+Portfolio personal en español rioplatense de Laureano Rosales, **Frontend Developer — React & Next.js** y Técnico Superior en Desarrollo de Software. Reúne proyectos frontend y documenta decisiones de diseño, implementación y accesibilidad.
 
 
 ## Portfolio V4 · Immersive Edition
 
 La portada conserva la identidad editorial monocromática e incorpora «Órbita editorial», una esfera de partículas en Canvas 2D con densidad adaptativa, pausa fuera de pantalla, fallback estático y soporte para movimiento reducido. La portada extiende el motion mediante CSS y el observador de revelado existente; no necesita GSAP ni Three.js.
 
-La revisión QA enfocada de V4, sus límites de medición y capturas están documentados en [FINAL_QA.md](FINAL_QA.md). El móvil se midió mediante emulación de Pixel 7 con CPU 4×; no hay mediciones en dispositivos móviles físicos.
+La revisión QA enfocada de V4, sus límites de medición y capturas están documentados en [docs/portfolio_v1_final_qa.md](docs/portfolio_v1_final_qa.md). El móvil se midió mediante emulación de Pixel 7 con CPU 4×; no hay mediciones en dispositivos móviles físicos.
 
 ## Desarrollo local
 
@@ -47,7 +47,9 @@ El sistema usa Next.js, React, TypeScript y CSS Modules. Las fuentes se sirven l
 
 ## Dirección visual y QA
 
-[DESIGN.md](DESIGN.md) describe los estilos implementados y sirve como guía para futuros cambios visuales. [PLAN.md](PLAN.md) registra el enfoque del proyecto, [PROGRESS.md](PROGRESS.md) el historial y [FINAL_QA.md](FINAL_QA.md) las verificaciones, los pendientes y el estado de la URL pública.
+La documentación de Portfolio V2 reúne la [auditoría](docs/portfolio_v2_audit.md), el [sistema visual](docs/portfolio_v2_design.md), el [plan de implementación](docs/portfolio_v2_plan.md) y el [registro de progreso](docs/portfolio_v2_progress.md).
+
+La documentación histórica incluye el [plan original](docs/portfolio_v1_plan.md), el [plan del hero inmersivo](docs/immersive_plan.md), el [historial de implementación](docs/portfolio_v1_progress.md) y el [informe de QA](docs/portfolio_v1_final_qa.md).
 
 Las capturas visuales de QA se guardan en `build/`, carpeta ignorada por Git.
 

@@ -7,8 +7,7 @@ const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789/+-';
 export default function ScrambleMotion() {
  const pathname = usePathname();
  useEffect(() => {
-  const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
-  const hover = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const motion = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
   const elements = Array.from(document.querySelectorAll<HTMLElement>('[data-scramble]'));
   let frame = 0;
   let current: HTMLElement | undefined;
@@ -27,7 +26,7 @@ export default function ScrambleMotion() {
    element.setAttribute('data-scrambling', '');
    const draw = (now: number) => {
     if (!current || !motion.matches) { stop(); return; }
-    const progress = Math.min(1, (now - startTime) / 560);
+    const progress = Math.min(1, (now - startTime) / 420);
     const tick = Math.floor((now - startTime) / 45);
     if (tick !== lastUpdate) {
      lastUpdate = tick;
@@ -38,27 +37,18 @@ export default function ScrambleMotion() {
    };
    frame = requestAnimationFrame(draw);
   };
-  const timers: number[] = [];
-  let nextEntry = 0;
-  const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
-   for (const entry of entries) if (entry.isIntersecting) {
-    observer?.unobserve(entry.target);
-    const delay = Math.max(0, nextEntry - performance.now());
-    nextEntry = performance.now() + delay + 600;
-    timers.push(window.setTimeout(() => start(entry.target as HTMLElement), delay));
-   }
-  }, { threshold: .5 }) : null;
   const cleanups: (() => void)[] = [];
   for (const element of elements) {
-   if (element.dataset.scramble === 'enter' || !hover.matches) observer?.observe(element);
-   if (element.dataset.scramble === 'enter') continue;
-   const target = element.closest('a') ?? element;
-   const onEnter = (event: Event) => { if (hover.matches && (event as PointerEvent).pointerType !== 'touch') start(element); };
+   const target = element.closest('a');
+   if (!target) continue;
+   const onEnter = (event: PointerEvent) => { if (event.pointerType !== 'touch') start(element); };
+   const onLeave = () => { if (current === element) stop(); };
    target.addEventListener('pointerenter', onEnter);
-   cleanups.push(() => target.removeEventListener('pointerenter', onEnter));
+   target.addEventListener('pointerleave', onLeave);
+   cleanups.push(() => { target.removeEventListener('pointerenter', onEnter); target.removeEventListener('pointerleave', onLeave); });
   }
   motion.addEventListener('change', stop);
-  return () => { observer?.disconnect(); timers.forEach(window.clearTimeout); cleanups.forEach(cleanup => cleanup()); motion.removeEventListener('change', stop); stop(); };
+  return () => { cleanups.forEach(cleanup => cleanup()); motion.removeEventListener('change', stop); stop(); };
  }, [pathname]);
  return null;
 }

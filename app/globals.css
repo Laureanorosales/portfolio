@@ -1,6 +1,13 @@
- :root { --bg:#f0f0ed; --surface:#e5e5e1; --surface-raised:#dadad6; --text:#111211; --muted:#51534f; --line:#b8bab5; --accent:#111211; --accent-soft:#deded9; --on-accent:#f0f0ed; --gutter:clamp(1.15rem, 4vw, 5rem); --grid-gap:1.5rem; --section-space:clamp(4rem, 7vw, 7rem); --ease-out:cubic-bezier(.22,1,.36,1); color-scheme:light; }
-:root[data-theme="dark"] { --bg:#101110; --surface:#191a19; --surface-raised:#222321; --text:#f2f2ef; --muted:#b6b8b2; --line:#42443f; --accent:#f2f2ef; --accent-soft:#292a27; --on-accent:#101110; color-scheme:dark; }
-@media (prefers-color-scheme:dark) { :root:not([data-theme]) { --bg:#101110; --surface:#191a19; --surface-raised:#222321; --text:#f2f2ef; --muted:#b6b8b2; --line:#42443f; --accent:#f2f2ef; --accent-soft:#292a27; --on-accent:#101110; color-scheme:dark; } }
+:root { --bg:#ebebeb; --surface:#dfdfdf; --surface-raised:#d5d5d5; --text:#111111; --muted:#4a4a4a; --line:#9c9c9c; --accent:#111111; --accent-soft:#d9d9d9; --on-accent:#f2f2f2; --orbit-invert:.94; --gutter:clamp(1.15rem, 4vw, 5rem); --grid-gap:1.5rem; --section-space:clamp(4rem, 7vw, 7rem); --ease-out:cubic-bezier(.22,1,.36,1); color-scheme:light; }
+:root[data-tone="light"] { color-scheme:light; }
+:root[data-tone="dark"] { color-scheme:dark; }
+:root {
+	--nav-inset: clamp(.625rem, 1.4vw, 1rem);
+	--nav-control: 2.75rem;
+	--nav-pad: .375rem;
+	--nav-offset: calc(var(--nav-inset) + var(--nav-control) + var(--nav-pad) * 2 + 2px);
+	scroll-padding-top: calc(var(--nav-offset) + .5rem);
+}
 *, *::before, *::after { box-sizing: border-box; }
 
 body {
@@ -81,6 +88,13 @@ main:focus { outline: none; }
 
 .button:disabled { border-color: var(--line); color: var(--muted); }
 
+.magnetic-content {
+	display: inline-flex;
+	align-items: center;
+	gap: .4em;
+	pointer-events: none;
+}
+
 .sr-only, .skip-link:not(:focus) {
 	position: absolute;
 	width: 1px;
@@ -101,49 +115,59 @@ main:focus { outline: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-	.button { transition: background-color 180ms, border-color 180ms, transform 180ms; }
-	.button:hover:not(:disabled) { transform: translateY(-2px); }
-	a { transition: text-decoration-color 140ms, text-decoration-thickness 140ms; }
+	.button { transition: background-color 180ms, border-color 180ms, color 140ms, transform 180ms; }
+	.button:hover:not(:disabled, [data-magnetic]) { transform: translateY(-2px); }
+	a { transition: color 140ms, text-decoration-color 140ms, text-decoration-thickness 140ms; }
 
-	[data-theme-transition] :is(header, footer, .section, [data-surface]) {
-		transition: border-color 180ms;
+	[data-reveal].revealed:not([data-reveal="group"], :focus-within, :target),
+	[data-reveal="group"].revealed:not(:focus-within, :target) [data-reveal-part] {
+		animation: portfolio-enter var(--reveal-duration, 540ms) var(--ease-out) var(--reveal-delay, 0ms) backwards;
 	}
 
-	[data-theme-transition] [data-reveal]::before {
-		transition: background-color 180ms, border-color 180ms;
+	[data-reveal="line"].revealed:not(:focus-within, :target),
+	[data-reveal="group"].revealed:not(:focus-within, :target) [data-reveal-part="line"] {
+		animation-name: portfolio-line;
 	}
 
-	.revealed:not(:focus-within, :target) { animation: reveal 220ms var(--ease-out); }
+	[data-reveal="group"].revealed:not(:focus-within, :target) [data-reveal-part="image"] {
+		animation-name: portfolio-image;
+	}
 }
 
-@keyframes reveal {
-	from { transform: translateY(5px); }
-	to { transform: translateY(0); }
+@keyframes portfolio-enter {
+	from { opacity: .62; transform: translateY(var(--reveal-y, 8px)); }
+	to { opacity: 1; transform: none; }
 }
-@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
- [data-magnetic] { transform:translate(var(--mag-x, 0px), var(--mag-y, 0px)); transition:transform 250ms var(--ease-out), background-color 180ms, border-color 180ms; }
- [data-magnetic]:hover:not(:disabled) { transform:translate(var(--mag-x, 0px), var(--mag-y, 0px)); }
+
+@keyframes portfolio-line {
+	from { clip-path: inset(-.12em -.15em 100%); transform: translateY(12px); }
+	to { clip-path: inset(-.12em -.15em -.18em); transform: none; }
 }
-@media (prefers-reduced-motion:no-preference) {
- @view-transition { navigation:auto; }
- ::view-transition-old(root) { animation: editorial-out 180ms ease-in both; }
- ::view-transition-new(root) { animation: editorial-in 380ms var(--ease-out) both; }
+
+@keyframes portfolio-image {
+	from { clip-path: inset(0 100% 0 0); }
+	to { clip-path: inset(0); }
 }
-@keyframes editorial-out { to { opacity:0; transform:translateY(-8px); } }
-@keyframes editorial-in { from { opacity:0; transform:translateY(12px); } }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+	[data-magnetic] .magnetic-content { transition: transform 240ms var(--ease-out); }
+	[data-magnetic]:not(:focus-visible) .magnetic-content {
+		transform: translate(var(--mag-x, 0px), var(--mag-y, 0px));
+	}
+}
 
 /* Native scroll timelines progressively add ink; unsupported browsers retain solid text. */
 @supports (animation-timeline: view()) and (animation-range: entry 0% exit 100%) and (background-clip: text) {
  @media (prefers-reduced-motion: no-preference) {
   [data-text-fill] { view-timeline: --heading-fill block; }
   [data-text-fill] .fill-ink {
-   background-image: linear-gradient(90deg, var(--text) 45%, color-mix(in srgb, var(--text) 75%, var(--bg)) 55%);
+   background-image: linear-gradient(90deg, var(--text) 43%, color-mix(in srgb, var(--text) var(--ink-strength, 75%), var(--bg)) 57%);
    background-size: 220% 100%;
    background-clip: text;
    color: transparent;
    animation: editorial-fill linear both;
    animation-timeline: --heading-fill;
-   animation-range: entry 0% entry 100%;
+   animation-range: var(--ink-range, entry 0% entry 100%);
   }
  }
 }
@@ -151,31 +175,23 @@ main:focus { outline: none; }
 
 /* One viewport-fixed, non-interactive layer follows the pointer without scroll measurements. */
 .global-spotlight {
- --spotlight-color: 35 35 35;
- --spotlight-intensity: .11;
- --spotlight-opacity: .95;
+ --spotlight-color: 28 28 28;
+ --spotlight-intensity: .085;
  display: none;
 }
-:root[data-theme="dark"] .global-spotlight {
+:root[data-tone="dark"] .global-spotlight {
  --spotlight-color: 255 255 255;
- --spotlight-intensity: .055;
- --spotlight-opacity: 1;
-}
-@media (prefers-color-scheme: dark) {
- :root:not([data-theme]) .global-spotlight {
-  --spotlight-color: 255 255 255;
-  --spotlight-intensity: .055;
-  --spotlight-opacity: 1;
- }
+ --spotlight-intensity: .065;
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
  .global-spotlight {
   display: block; position: fixed; top: 0; left: 0; z-index: 5;
-  width: 400px; height: 400px; pointer-events: none; opacity: 0;
-  background: radial-gradient(circle, rgb(var(--spotlight-color) / var(--spotlight-intensity)), transparent 70%);
-  transition: opacity 300ms ease;
+  width: 360px; height: 360px; pointer-events: none; opacity: 0;
+  translate: -50% -50%;
+  background: radial-gradient(circle, rgb(var(--spotlight-color) / var(--spotlight-intensity)), transparent 71%);
+  transition: transform 150ms ease-out, opacity 220ms ease;
  }
- .global-spotlight[data-active] { opacity: var(--spotlight-opacity); will-change: transform; transition: transform 180ms ease-out, opacity 300ms ease; }
+ .global-spotlight[data-active] { opacity: 1; }
 }
 
 /* Event-driven fallback for browsers without view timelines. */

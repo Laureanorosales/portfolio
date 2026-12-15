@@ -1,4 +1,4 @@
-type Particle = { x: number; y: number; z: number; fold: number; ripple: number; tx: number; ty: number; tz: number; hx: number; hy: number; hz: number };
+type Particle = { x: number; y: number; z: number; foldSin: number; foldCos: number; rippleSin: number; rippleCos: number; tx: number; ty: number; tz: number; hx: number; hy: number; hz: number };
 
 const depthSteps = 8;
 const spriteCell = 12;
@@ -33,7 +33,9 @@ function createParticles() {
 			const ring = .68 + tube * Math.cos(latitude * 2);
 			const helixAngle = latitude * 5 + longitude * .16;
 			const helixRadius = .54 + .18 * Math.cos(longitude);
-			particles.push({ x, y, z, fold: 3.9 * x + 2.8 * y - 3.1 * z, ripple: 6 * y - 3 * x + 1.3 * z,
+			const fold = 3.9 * x + 2.8 * y - 3.1 * z;
+			const ripple = 6 * y - 3 * x + 1.3 * z;
+			particles.push({ x, y, z, foldSin: Math.sin(fold), foldCos: Math.cos(fold), rippleSin: Math.sin(ripple), rippleCos: Math.cos(ripple),
 				tx: ring * Math.cos(azimuth), ty: tube * Math.sin(latitude * 2), tz: ring * Math.sin(azimuth),
 				hx: helixRadius * Math.cos(helixAngle), hy: .8 - 1.6 * latitude / Math.PI + .18 * Math.sin(longitude), hz: helixRadius * Math.sin(helixAngle) });
 		}
@@ -84,16 +86,23 @@ export function createOrbitPainter(context: CanvasRenderingContext2D) {
 		const phase = time % 36;
 		const torus = ease((phase - 5) / 4) * (1 - ease((phase - 14) / 4));
 		const helix = ease((phase - 14) / 4) * (1 - ease((phase - 25) / 5));
+		// Combine the fixed particle phases with the shared time offsets once per frame.
+		const foldSin = .11 * Math.sin(time * .18);
+		const foldCos = .11 * Math.cos(time * .18);
+		const rippleSin = .05 * Math.sin(time * .23);
+		const rippleCos = .05 * Math.cos(time * .23);
 
 		context.clearRect(0, 0, size, size);
 		context.globalAlpha = 1 - scroll * .13;
 
 		for (let index = 0; index < visibleCount; index++) {
-			const { x, y, z, tx, ty, tz, hx, hy, hz, fold, ripple } = particles[index];
+			const particle = particles[index];
+			const { x, y, z, tx, ty, tz, hx, hy, hz } = particle;
 			const mx = x + (tx - x) * torus + (hx - x) * helix;
 			const my = y + (ty - y) * torus + (hy - y) * helix;
 			const mz = z + (tz - z) * torus + (hz - z) * helix;
-			const surface = 1 + .11 * Math.sin(fold + time * .18) + .05 * Math.cos(ripple - time * .23);
+			const surface = 1 + particle.foldSin * foldCos + particle.foldCos * foldSin
+				+ particle.rippleCos * rippleCos + particle.rippleSin * rippleSin;
 			const rotatedX = (mx * cosYaw + mz * sinYaw) * surface;
 			const rotatedZ = (mz * cosYaw - mx * sinYaw) * surface;
 			const vertical = my * surface * .98;

@@ -1,6 +1,6 @@
 # Dirección del portfolio de Laureano Rosales
 
-> La presentación aprobada está descrita en [DESIGN.md](DESIGN.md). Cualquier intervención visual debe conservar esa dirección editorial monocromática, la tipografía monumental, el arte abstracto, los proyectos y las animaciones existentes.
+> La presentación aprobada está descrita en [portfolio_v2_design.md](portfolio_v2_design.md). Cualquier intervención visual debe conservar esa dirección editorial monocromática, la tipografía monumental, el arte abstracto, los proyectos y las animaciones existentes.
 
 ## Objetivo
 
@@ -24,4 +24,4 @@ La paleta usa negro casi puro, blanco y grises neutros; el tema claro invierte l
 
 Validar lint, tipos, build, consola, accesibilidad y desbordamiento; inspeccionar ambos temas en 320, 390, 768, 1024, 1440 y 1920 px. Conservar los enlaces de ancla y la navegación por teclado. El CV está disponible en `public/Laureano_Rosales_CV.pdf`; el repositorio de DTF Sheet solo debe mostrarse cuando se confirme su acceso público. No hacer push ni desplegar sin autorización.
 
-El título profesional es «Frontend Developer & AI Enthusiast». El CV acredita el título de Técnico Superior en Desarrollo de Software; comunicarlo junto al aprendizaje continuo, sin atribuir seniority ni especialización en IA. Para el estado de verificación y publicación, consultar `FINAL_QA.md`.
+El título profesional es «Frontend Developer & AI Enthusiast». El CV acredita el título de Técnico Superior en Desarrollo de Software; comunicarlo junto al aprendizaje continuo, sin atribuir seniority ni especialización en IA. Para el estado de verificación y publicación, consultar `portfolio_v1_final_qa.md`.

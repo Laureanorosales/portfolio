@@ -6,14 +6,8 @@
 	width: min(49%, 36rem, 62svh);
 	aspect-ratio: 1;
 	opacity: .55;
-	filter: invert(.94);
+	filter: invert(var(--orbit-invert, .94));
 	pointer-events: none;
-}
-
-:global(:root[data-theme='dark']) .orbit { filter: invert(.04); }
-
-@media (prefers-color-scheme: dark) {
-	:global(:root:not([data-theme])) .orbit { filter: invert(.04); }
 }
 
 .orbit::before,
@@ -26,23 +20,31 @@
 
 .orbit::before {
 	content: '';
-	background: url('/hero-orbit.webp') center / contain no-repeat;
+	background: url('/projects/hero-orbit.webp') center / contain no-repeat;
 }
 
 .canvas { visibility: hidden; }
 .orbit[data-orbit-ready]::before { opacity: 0; }
 .orbit[data-orbit-ready] .canvas { visibility: visible; }
 
+@media (min-width: 1024px) {
+	.orbit {
+		top: 4%;
+		right: 4%;
+		width: min(39%, 34rem, 59svh);
+	}
+}
+
 @media (max-width: 767px) {
 	.orbit {
 		top: 50%;
-		right: -12%;
-		width: min(72vw, 20rem);
+		right: -9%;
+		width: min(64vw, 18rem);
 		height: auto;
 		transform: translateY(-50%);
-		opacity: .42;
+		opacity: .31;
 	}
-	.orbit::before { background-image: url('/hero-orbit-mobile.webp'); }
+	.orbit::before { background-image: url('/projects/hero-orbit-mobile.webp'); }
 }
 
 @media (prefers-reduced-motion: no-preference) {

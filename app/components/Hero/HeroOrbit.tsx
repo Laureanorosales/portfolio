@@ -5,8 +5,8 @@ import { preload } from 'react-dom';
 import styles from './HeroOrbit.module.css';
 
 export default function HeroOrbit() {
-	preload('/hero-orbit.webp', { as: 'image', media: '(width > 767px)', fetchPriority: 'high' });
-	preload('/hero-orbit-mobile.webp', { as: 'image', media: '(width <= 767px)', fetchPriority: 'high' });
+	preload('/projects/hero-orbit.webp', { as: 'image', media: '(width > 767px)', fetchPriority: 'high' });
+	preload('/projects/hero-orbit-mobile.webp', { as: 'image', media: '(width <= 767px)', fetchPriority: 'high' });
 
 	const artRef = useRef<HTMLDivElement>(null);
 	const canvasRef = useRef<HTMLCanvasElement>(null);

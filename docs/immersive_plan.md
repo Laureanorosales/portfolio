@@ -4,7 +4,7 @@
 
 Una esfera irregular de puntos, como una superficie digital flexible, acompaña el nombre sin competir con él. La referencia disponible es `referencias/particles-reference` (sin extensión; no existe el archivo `.png` indicado): muestra una masa esférica blanca sobre negro, con bandas onduladas, densidad variable y vacíos interiores. Se toma su sensación de volumen y trama, no su encuadre literal ni su brillo uniforme.
 
-Se conserva la composición editorial de `DESIGN.md`: DM Sans monumental, asimetría, espacio negativo, grises y ambos temas. El nombre sigue siendo el centro visual; la figura es un acento silencioso. No se modifican contenido profesional, proyectos, caso, CV ni destinos.
+Se conserva la composición editorial de `portfolio_v2_design.md`: DM Sans monumental, asimetría, espacio negativo, grises y ambos temas. El nombre sigue siendo el centro visual; la figura es un acento silencioso. No se modifican contenido profesional, proyectos, caso, CV ni destinos.
 
 ## 2. Figura de partículas
 
@@ -63,7 +63,7 @@ El fallback primario es una imagen estática local y ligera de la misma figura, 
 - La proyección y miles de llamadas de dibujo pueden saturar CPU móvil: medir y bajar niveles, o revisar la tecnología si persiste.
 - Hidratación y tema inicial pueden causar destellos: usar el tema efectivo existente y no leer preferencias del navegador durante el render del servidor.
 - Cambios de tamaño, salida de página y montaje/desmontaje pueden dejar bucles activos: probar limpieza y cambios de ruta.
-- Fallback, imports y preferencias pueden fallar independientemente: probar explícitamente JavaScript desactivado, carga fallida y cambios en vivo. Las métricas históricas de `FINAL_QA.md` son locales sin throttling, no una garantía de rendimiento real.
+- Fallback, imports y preferencias pueden fallar independientemente: probar explícitamente JavaScript desactivado, carga fallida y cambios en vivo. Las métricas históricas de `portfolio_v1_final_qa.md` son locales sin throttling, no una garantía de rendimiento real.
 
 ## 10. Fases de implementación
 
@@ -71,11 +71,11 @@ El fallback primario es una imagen estática local y ligera de la misma figura, 
 2. Prototipar distribución, proyección y fallback estático; ajustar silueta, profundidad y densidad en ambos temas antes de integrar movimiento.
 3. Integrar cliente diferido y caja estable; añadir idle, puntero fino, scroll limitado y gestión de ciclo de vida. Mantener el servidor y los enlaces intactos.
 4. Implementar niveles de calidad y movimiento reducido; probar fallos de carga/contexto, suspensión y reanudación. Medir y ajustar según presupuestos.
-5. Validar matriz visual, accesibilidad y rendimiento; ejecutar lint, tipos y build. Actualizar `DESIGN.md` y `PROGRESS.md` con decisiones y resultados reales, sin publicar ni hacer push sin autorización.
+5. Validar matriz visual, accesibilidad y rendimiento; ejecutar lint, tipos y build. Actualizar `portfolio_v2_design.md` y `portfolio_v1_progress.md` con decisiones y resultados reales, sin publicar ni hacer push sin autorización.
 
 ## 11. Criterios de aceptación
 
-- Figura reconocible como volumen de puntos orgánico, sobria y coherente con la referencia y `DESIGN.md`; el nombre domina visualmente en ambos temas.
+- Figura reconocible como volumen de puntos orgánico, sobria y coherente con la referencia y `portfolio_v2_design.md`; el nombre domina visualmente en ambos temas.
 - H1, presentación, disponibilidad, enlaces y CV visibles y operables desde el primer render; sin cambios de contenido ni destinos. Sin superposiciones que dificulten lectura, selección o interacción.
 - Revisar portada y caso en claro y oscuro a 320, 390, 768, 1024, 1440 y 1920 px; sin overflow ni desplazamiento de layout atribuible al arte. Revisar también zoom al 200 % y teclado con foco visible.
 - Verificar contraste del texto sobre la escena en posiciones y frames representativos, mínimo WCAG AA: 4,5:1 para texto normal y 3:1 para texto grande. Si no se garantiza en movimiento, ampliar la exclusión o mover la figura.
@@ -84,4 +84,4 @@ El fallback primario es una imagen estática local y ligera de la misma figura, 
 
 ## 12. Instrucciones para el siguiente modelo
 
-Leer `AGENTS.md`, `DESIGN.md`, este plan y los archivos reales del hero y tema antes de trabajar; consultar `node_modules/next/dist/docs/` para las APIs que se usen. Tratar los números de partículas, duración y posición como valores iniciales, no como resultados medidos. Prototipar y verificar en producción local; documentar las mediciones, equipo y limitaciones sin inventar resultados. Conservar proyectos, caso, CV y contenido. Evitar bibliotecas adicionales salvo que las mediciones justifiquen el cambio de arquitectura. Actualizar `PROGRESS.md` y, si cambia el diseño implementado, `DESIGN.md`. No hacer push ni desplegar sin autorización.
+Leer `AGENTS.md`, `portfolio_v2_design.md`, este plan y los archivos reales del hero y tema antes de trabajar; consultar `node_modules/next/dist/docs/` para las APIs que se usen. Tratar los números de partículas, duración y posición como valores iniciales, no como resultados medidos. Prototipar y verificar en producción local; documentar las mediciones, equipo y limitaciones sin inventar resultados. Conservar proyectos, caso, CV y contenido. Evitar bibliotecas adicionales salvo que las mediciones justifiquen el cambio de arquitectura. Actualizar `portfolio_v1_progress.md` y, si cambia el diseño implementado, `portfolio_v2_design.md`. No hacer push ni desplegar sin autorización.
