@@ -215,4 +215,15 @@ Observaciones:
 - Se reemplazaron la descripción del botón de tema, `portfolio-theme`, `prefers-color-scheme` y la tabla de variables claro/oscuro por la identidad cromática por scroll (paradas, `data-tone`, umbral de contraste, `prefers-reduced-motion`, casos fijos en `#EBEBEB`) y se añadió una sección breve de internacionalización.
 - Se actualizaron también las menciones dependientes del tema manual: principios, enlaces y controles (ahora selector ES/EN), iconos sol/luna, accesibilidad (`aria-pressed`, `lang`) y referencias genéricas a «tema». No se cambiaron decisiones visuales ni la estructura general.
 
+## Fase 6.3.3 · Auditoría (en curso)
+
+### Paso 1 · Dependencias de desarrollo
+
+Se agregaron dos `devDependencies` (no afectan al bundle ni a producción):
+
+- **`playwright` (^1.66.0):** pruebas de navegador reproducibles dentro del repositorio (selector ES/EN, cookies, historial, medición de contraste y, después, la auditoría). Hasta ahora los scripts de `scripts/` importaban Playwright desde `../../DTF-Sheet-builder/node_modules`, un proyecto ajeno que no existe en otra máquina ni en CI. Se usa con el Chrome instalado (`channel: 'chrome'`), por lo que no se descargan navegadores adicionales.
+- **`axe-core` (^4.14.1):** motor de la auditoría de accesibilidad de 6.3.3. Ya estaba en el árbol como dependencia transitiva de `eslint-plugin-jsx-a11y` (4.12.0); declararlo explícitamente fija la versión que usamos y deduplica ambas (4.14.1).
+
+Verificación: `package-lock.json` actualizado (solo `axe-core` 4.12.0 → 4.14.1 y `playwright`/`playwright-core` 1.66.0 nuevos) y `npm ci` desde cero en un directorio limpio, con `package.json` y lockfile solamente, instaló sin errores y ambos paquetes cargan. `npm audit` reporta 18 vulnerabilidades en dependencias transitivas ajenas a estos paquetes (p. ej. `zod`); no se tocaron.
+
 El trabajo anterior al plan de Portfolio V2 está en el [historial de implementación](portfolio_v1_progress.md) y el [informe histórico de QA](portfolio_v1_final_qa.md).
