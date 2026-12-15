@@ -307,4 +307,35 @@ Los únicos valores bajo 3:1 son los de la flecha deshabilitada, un componente i
 
 **Verificación.** `npx tsc --noEmit` y `npm run build` sin errores; `npm run lint` pasa tras excluir `scripts/**` en `eslint.config.mjs` (igual que `build/**`): desde que los scripts `.cjs` entraron al repo, ESLint marcaba `no-require-imports` en ellos, sin que lo hubiera detectado. Capturas (ignoradas por git) en `build/screenshots/fase-6.3.3/`: las cuatro paradas a 1440 y a 390 (hero y proyectos en claro, perfil y contacto en oscuro, porque la polaridad la fija el scroll) y el cruce de polaridad (antes/después y zoom de la barra). Scripts nuevos: `scripts/contrast-crossing.cjs` y `scripts/capture-controls.cjs`.
 
+### Paso 6 · axe-core
+
+Solo medición: no se modificó código, CSS ni contenido.
+
+**Verificación previa de commits.** Con `git worktree add` en un directorio temporal, `npm ci && npm run build` terminó con código 0 en `d1e1ded` (D) y en `b36a9f3` (E), cada uno por separado. Los worktrees se borraron (`git worktree list` muestra solo el principal).
+
+**Método.** axe-core 4.14.1 (`node_modules/axe-core/axe.min.js`, inyectado con Playwright en Chrome 1440 × 900 contra `next start`). Reglas: `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` y `wcag22aa`, incluida `color-contrast`. Diez rutas: `/`, `/en` y los cuatro casos en cada idioma. En `/` y `/en` se midió en las cuatro paradas con scroll a las anclas exactas (mismas fórmulas que `scripts/contrast-controls.cjs`: Hero `#EBEBEB`, Proyectos `#AAAAAA`, Perfil `#444444`, Contacto `#0C0C0C`); los casos, una sola vez (fondo fijo `#EBEBEB`). Reporte completo en `build/reports/fase-6.3.3/axe-report.json`, resumen con tablas en `build/reports/fase-6.3.3/axe-resumen.md` y capturas de los nodos con violación en `build/screenshots/fase-6.3.3/axe/` (todo ignorado por git). El script de la corrida vive fuera del repositorio; si se quiere repetir, hay que versionarlo.
+
+**Violaciones confirmadas: 1 regla distinta, 2 nodos, en las 10 rutas** (idéntica en cada parada y en cada idioma). Ninguna es de contraste: `color-contrast` no reporta ninguna violación.
+
+| Regla | Impacto | Nodo | Qué pasa |
+|---|---|---|---|
+| `label-content-name-mismatch` (WCAG 2.5.3 Etiqueta en el nombre, A) | serious | `.Navbar-module__…__brand` (`LR.`) | Texto visible «LR.»; nombre accesible «Volver al inicio» / «Back to top», que no contiene el texto visible. |
+| `label-content-name-mismatch` (2.5.3) | serious | `.Navbar-module__…__localeButton` | Texto visible `ES` o `EN` (idioma activo); nombre accesible «Cambiar idioma a inglés» / «Switch language to Spanish», que no contiene el código visible. |
+
+Totales por ruta (reglas distintas / nodos por parada): `/`: 1 / 2; `/en`: 1 / 2; los ocho casos: 1 / 2 cada uno. Total: 10 rutas con 1 violación (2 nodos) cada una. Las capturas `inicio-hero-label-content-name-mismatch-1.png` y `-2.png` (y sus equivalentes por ruta) muestran los dos controles.
+
+**Pendientes de revisión manual (incomplete, no resueltos por axe).**
+
+| Regla | Dónde | Motivo según axe | Qué revisar |
+|---|---|---|---|
+| `color-contrast` (4 nodos por parada, todas las paradas de `/` y `/en`; 1 en cada caso) | flechas ↗ ↓ → de «Explorar proyectos», «Descargar CV», indicador de scroll y flecha «Proyecto siguiente» (`span[aria-hidden]`); en los casos, la flecha del enlace al siguiente caso | «Solo caracteres no textuales» | Son símbolos decorativos ocultos a lectores de pantalla. Si se consideran gráficos de interfaz, deben cumplir 3:1; verificar a mano su color frente a cada fondo. |
+| `color-contrast` (2 nodos por parada) | `#proyectos-titulo > .fill-ink` y `#perfil > .fill-ink` (títulos con relleno progresivo de tinta) | Fondo con degradado | El texto cambia de color con el scroll. Comprobar su contraste en el estado inicial, intermedio y final del relleno. |
+| `color-contrast` (solo parada Proyectos) | enlace «Contacto» de la barra (scramble) y texto del selector ES/EN | El fondo contiene un nodo de imagen | La barra translúcida queda sobre las capturas del hero; medir a mano con las capturas detrás. |
+| `color-contrast` (solo parada Proyectos) | `.Hero-module__…__intro` | Solapado por otro elemento | El texto de presentación del hero es cruzado por la escena/órbita decorativa; verificar su legibilidad en esa posición del scroll. |
+| `label-content-name-mismatch` (2 nodos por parada) | botones «Proyecto anterior» y «Proyecto siguiente» de la galería | No se puede determinar si el texto visible forma parte del nombre | El texto visible es una flecha (símbolo). Confirmar a mano que 2.5.3 no aplica o ajustar el nombre. |
+
+Solo hay un caso de `color-contrast` incompleto en cada página de caso (la flecha de «siguiente caso»), y la medición de contraste de texto del resto de cada página de caso no arrojó ni violación ni duda.
+
+**No se corrigió nada.** Los dos hallazgos confirmados quedan a la espera de decisión (la corrección típica es incluir el texto visible en el nombre accesible, p. ej. «LR. · Volver al inicio» y «EN · Cambiar idioma a inglés»).
+
 El trabajo anterior al plan de Portfolio V2 está en el [historial de implementación](portfolio_v1_progress.md) y el [informe histórico de QA](portfolio_v1_final_qa.md).
