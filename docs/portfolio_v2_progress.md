@@ -231,4 +231,25 @@ Verificación: `package-lock.json` actualizado (solo `axe-core` 4.12.0 → 4.14.
 - `scripts/i18n-browser-check.cjs` ahora hace `require('playwright')` (paquete instalado en el repo) en lugar de la ruta a `DTF-Sheet-builder`. `scripts/i18n-proxy-check.cjs` no tenía dependencias.
 - Se volvieron a correr ambos contra `next start` (puerto 3113): proxy, 16 escenarios y cookie `es` en `/es`, todo OK; navegador, 14 resultados idénticos a los registrados en 6.3.3.1 (URL, cookie, `lang` y redirecciones).
 
+### Paso 3 · Medición de contraste de bordes de controles (sin cambios de color)
+
+Script: `scripts/contrast-controls.cjs` (Chrome vía Playwright, viewport 1440 × 900, `next start`). Se posiciona el scroll exactamente en las cuatro anclas de `ScrollMotion` (los extremos de cada transición), se leen los estilos computados y se compone cada borde y relleno sobre el fondo real que tiene detrás. «Exterior» es el fondo adyacente al control. Criterio: borde frente al exterior ≥ 3:1 (WCAG 1.4.11).
+
+| Elemento | Hero (`#EBEBEB`) | Proyectos (`#AAAAAA`) | Perfil (`#444444`) | Contacto (`#0C0C0C`) | ¿3:1? |
+|---|---|---|---|---|---|
+| Barra de navegación (borde) | `#9F9F9F` · 2,22:1 | `#6D6D6D` · 2,23:1 | `#828282` · 2,53:1 | `#4A4A4A` · 2,21:1 | NO |
+| Botón secundario `.button` (borde) | `#9F9F9F` · 2,22:1 | `#6D6D6D` · 2,23:1 | `#828282` · 2,53:1 | `#4A4A4A` · 2,21:1 | NO |
+| Flecha de galería «siguiente» (borde) | `#9F9F9F` · 2,22:1 | `#6D6D6D` · 2,23:1 | `#828282` · 2,53:1 | `#4A4A4A` · 2,21:1 | NO |
+| Etiqueta tecnológica (borde) | `#9F9F9F` · 2,22:1 | `#6D6D6D` · 2,23:1 | `#828282` · 2,53:1 | `#4A4A4A` · 2,21:1 | NO |
+| Marco de captura `.plane` (borde) | `#9F9F9F` · 2,22:1 | `#6D6D6D` · 2,23:1 | `#828282` · 2,53:1 | `#4A4A4A` · 2,21:1 | NO |
+| Flecha «anterior» deshabilitada (borde, opacidad .5) | `#C5C5C5` · 1,45:1 | `#8C8C8C` · 1,46:1 | `#636363` · 1,62:1 | `#2B2B2B` · 1,38:1 | NO (inactiva, exenta por 1.4.11) |
+| Botón primario `.button-primary` (borde = relleno) | `#111111` · 15,84:1 | `#111111` · 8,13:1 | `#F2F2F2` · 8,70:1 | `#F2F2F2` · 17,47:1 | sí |
+| Selector ES/EN | sin borde; texto 15,84:1 | sin borde; texto 8,13:1 | sin borde; texto 8,70:1 | sin borde; texto 17,37:1 | n/a |
+
+Fondo exterior de todos los controles con borde: el `--bg` de la parada (en Contacto la lectura compuesta es `#0D0D0D`, diferencia de un nivel por la capa de luz ambiental). Relleno (`--surface`) frente al exterior: 1,12 / 1,15 / 1,24 / 1,11:1, por lo que el relleno tampoco basta por sí solo para delimitar los controles.
+
+Barrido continuo de `--line` con `resolvePalette()` en los 224 niveles de gris entre las paradas: peor contraste frente a `--bg` 2,20:1 (gris 234, cerca del Hero) y frente a `--surface` 1,90:1 (gris 159). Los 224 niveles quedan por debajo de 3:1 frente a `--bg`.
+
+Conclusión de la medición: ningún borde de control definido por `--line` alcanza 3:1 en ninguna parada ni en el tramo intermedio; solo el botón primario (que usa `--accent`) cumple. Esto confirma la hipótesis anotada en `docs/portfolio_v2_design.md`. Los controles conservan texto con contraste ≥ 4,6:1, por lo que su contenido se lee; el incumplimiento se refiere a la identificación del límite del componente. **No se modificó ningún color.** Cualquier ajuste (variable propia para bordes de componentes o relleno con mayor diferencia) queda a la espera de aprobación.
+
 El trabajo anterior al plan de Portfolio V2 está en el [historial de implementación](portfolio_v1_progress.md) y el [informe histórico de QA](portfolio_v1_final_qa.md).
