@@ -1,6 +1,7 @@
 // Fase 6.3.3 · Paso 3 — mide el contraste del borde de los controles contra su fondo.
 // Uso: node --no-warnings scripts/contrast-controls.cjs [baseUrl]   (requiere `next start` y Chrome)
 // No modifica ningún valor: solo lee estilos computados en las cuatro paradas cromáticas.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const { chromium } = require('playwright');
 const base = process.argv[2] || 'http://localhost:3114';
 
@@ -28,6 +29,7 @@ const probe = () => {
 		['Botón secundario (.button)', 'a.button:not(.button-primary)'],
 		['Botón primario (.button-primary)', 'a.button-primary'],
 		['Etiqueta tecnológica (li)', '[class*="tags"] li'],
+		['Captura de caso (.figure img)', '[class*="figure"] img'],
 		['Marco de captura (.plane)', '[class*="Projects"][class*="plane"]'],
 	];
 	return targets.map(([name, sel]) => {
@@ -72,11 +74,17 @@ const probe = () => {
 		const list = await page.evaluate(probe);
 		for (const r of list) rows.push({ stop: names[i], bg, tone, ...r });
 	}
+	const casePage = await ctx.newPage();
+	await casePage.goto(base + '/proyectos/dtf-sheet', { waitUntil: 'networkidle' });
+	await casePage.waitForTimeout(800);
+	const caseBg = await casePage.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
+	for (const r of await casePage.evaluate(probe)) if (r.name.startsWith('Captura de caso') || r.name.startsWith('Botón secundario') || r.name.startsWith('Etiqueta')) rows.push({ stop: 'Caso (fijo)', bg: caseBg, tone: 'light', ...r });
 	await browser.close();
 
 	console.log('| Parada | `--bg` | Elemento | Fondo exterior | Relleno | Borde | Borde vs exterior | Relleno vs exterior | Texto vs relleno | ¿Borde ≥ 3:1? |');
 	console.log('|---|---|---|---|---|---|---|---|---|---|');
 	for (const r of rows) {
+		if (r.missing && r.name.startsWith('Captura de caso')) continue;
 		if (r.missing) { console.log(`| ${r.stop} | ${r.bg} | ${r.name} | — | — | — | no encontrado | | | |`); continue; }
 		const fe = ratio(r.fill, r.outside);
 		if (!r.border) { console.log(`| ${r.stop} | ${r.bg} | ${r.name} | ${hex(r.outside)} | ${hex(r.fill)} | sin borde | — | ${fe.toFixed(2)}:1 | ${ratio(r.text, r.fill).toFixed(2)}:1 | n/a |`); continue; }
@@ -84,17 +92,18 @@ const probe = () => {
 		console.log(`| ${r.stop} | ${r.bg} | ${r.name}${r.opacity < 1 ? ` (opacidad ${r.opacity})` : ''} | ${hex(r.outside)} | ${hex(r.fill)} | ${hex(r.border)} | ${be.toFixed(2)}:1 | ${fe.toFixed(2)}:1 | ${ratio(r.text, r.fill).toFixed(2)}:1 | ${be >= 3 ? 'sí' : 'NO'} |`);
 	}
 
-	// Barrido continuo de `--line` vs `--bg` / `--surface` en los 224 niveles entre paradas.
+	// Barrido continuo en los 224 niveles de gris entre paradas (cálculo puro de app/chromatic.ts).
 	const { resolvePalette, contrastRatio } = await import('../app/chromatic.ts');
-	let worstBg = { r: 99 }, worstSurface = { r: 99 };
-	const below3 = [];
-	for (let g = 12; g <= 235; g++) {
-		const p = resolvePalette(g);
-		const rb = contrastRatio(p.line, p.bg), rs = contrastRatio(p.line, p.surface);
-		if (rb < worstBg.r) worstBg = { r: rb, g };
-		if (rs < worstSurface.r) worstSurface = { r: rs, g };
-		if (rb < 3) below3.push(g);
-	}
-	const span = a => a.length ? `${a[0]}–${a[a.length - 1]} (${a.length} de 224 niveles)` : 'ninguno';
-	console.log(`\nBarrido continuo de --line: peor contraste vs --bg = ${worstBg.r.toFixed(2)}:1 (gris ${worstBg.g}); vs --surface = ${worstSurface.r.toFixed(2)}:1 (gris ${worstSurface.g}). Niveles con --line vs --bg < 3:1: ${span(below3)}.`);
+	const stat = (pick, against) => {
+		let worst = { r: 99 }; const below = [];
+		for (let g = 12; g <= 235; g++) {
+			const p = resolvePalette(g);
+			const r = Math.min(...against.map(k => contrastRatio(p[pick], p[k])));
+			if (r < worst.r) worst = { r, g };
+			if (r < 3) below.push(g);
+		}
+		return `peor ${worst.r.toFixed(2)}:1 (gris ${worst.g}); niveles < 3:1: ${below.length} de 224`;
+	};
+	console.log(`\nBarrido continuo, --control-line vs --bg y --surface: ${stat('controlLine', ['bg', 'surface'])}.`);
+	console.log(`Barrido continuo, --line (decorativa) vs --bg: ${stat('line', ['bg'])}.`);
 })().catch(e => { console.error(e); process.exitCode = 1; });

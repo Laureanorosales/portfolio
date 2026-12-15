@@ -1,4 +1,5 @@
 // Fase 6.3.3.1 — prueba en Chrome del selector ES/EN. Uso: node scripts/i18n-browser-check.cjs [baseUrl]
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const { chromium } = require('playwright');
 const base = process.argv[2] || 'http://localhost:3111';
 const host = new URL(base).hostname;
