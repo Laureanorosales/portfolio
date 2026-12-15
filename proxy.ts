@@ -24,11 +24,12 @@ export function proxy(request: NextRequest) {
 		return NextResponse.next();
 	}
 
-	// Root entrypoint honors persisted English preference without flash.
-	// Explicit canonical Spanish routes (/proyectos/*) take priority over the cookie.
-	if (pathname === '/' && request.cookies.get(localeCookieName)?.value === 'en') {
-		const url = new URL(`/en${search}`, request.url);
-		return NextResponse.redirect(url, 307);
+	// Canonical Spanish routes (/ and /proyectos/*) honor a persisted English preference
+	// before rendering: no ES→EN flash and no hydration mismatch. Query string is preserved
+	// (the hash never reaches the server; browsers keep it across redirects).
+	if (request.cookies.get(localeCookieName)?.value === 'en') {
+		const target = pathname === '/' ? '/en' : `/en${pathname}`;
+		return NextResponse.redirect(new URL(`${target}${search}`, request.url), 307);
 	}
 
 	// Internally rewrite canonical Spanish routes to /es/* without changing the browser URL.

@@ -166,4 +166,53 @@ La captura heredada `dtf-plancha-final.webp` queda como candidata para el hero m
 
 - **Fase 6.3.3:** auditoría integral (accesibilidad con axe-core, contraste en todos los viewports, rendimiento/LCP, verificación completa de los 4 casos en ambos idiomas y actualización final de `docs/portfolio_v2_design.md`).
 
+## Fase 6.3.3.1 · Consistencia de internacionalización
+
+### Decisión
+
+- La cookie `portfolio-locale=en` se respeta tanto en `/` como en `/proyectos/*`. El español conserva URLs sin prefijo y el inglés usa `/en`. Las URLs explícitas siguen teniendo prioridad: `/en/*` nunca se redirige y `/es/*` normaliza a la ruta canónica fijando la cookie `es`.
+
+### Cambios
+
+- **Modificado:** `proxy.ts`. La redirección 307 por cookie inglesa dejó de limitarse a `/` y ahora aplica a toda ruta sin prefijo (`/` → `/en`, `/proyectos/<slug>` → `/en/proyectos/<slug>`), conservando la query string. El hash no llega al servidor y el navegador lo mantiene en la redirección. No se duplicó lógica: es una única rama que reemplaza la condición anterior.
+- **Sin cambios:** `LanguageSelect.tsx`. Ya escribe la cookie antes de navegar, por lo que el cambio EN→ES desde un caso no entra en bucle con la nueva redirección; el `href` de respaldo sin JS (`/es/...`) sigue resolviéndose por el 308 que fija la cookie `es`.
+- **Creado:** `scripts/i18n-proxy-check.cjs`, prueba HTTP contra `next start` (16 escenarios de ruta/cookie/código/Location más la cookie fijada por `/es`).
+
+### Comportamiento
+- Antes: cookie `en` + `/proyectos/x` → 200 en español. Ahora: 307 a `/en/proyectos/x`.
+- Sin cambios: sin cookie o con `es` → 200; `/en/*` → 200; `/es/*` → 308; assets, `robots.txt` y `sitemap.xml` fuera del `matcher`.
+
+### Comprobaciones
+- `tsc --noEmit`, `npm run lint` y `npm run build` sin errores; `node scripts/i18n-proxy-check.cjs` con todos los escenarios OK.
+
+### Pendientes
+- Un enlace compartido en español abierto por alguien con cookie `en` aterriza en inglés (consecuencia deseada de la decisión). Fase 6.3.3 general sigue abierta.
+
+### Prueba en navegador del selector ES↔EN (Chrome, `next start`)
+
+Script: `scripts/i18n-browser-check.cjs` (Playwright con Chrome estable, contextos limpios, cookie inicial inyectada en `localhost`). Todos los casos pasaron; cero errores de consola.
+
+| # | Inicio (cookie previa) | Acción | Resultado (URL / cookie / `html lang`) |
+|---|---|---|---|
+| 1 | `/proyectos/dtf-sheet#proceso` (`es`) | clic EN | `/en/proyectos/dtf-sheet#proceso` / `en` / `en`; sin redirecciones de documento |
+| 1b | idem | Atrás | `/proyectos/dtf-sheet#proceso` / `en` / `es-AR`; sin redirección |
+| 1c | idem | Adelante | `/en/proyectos/dtf-sheet#proceso` / `en` / `en`; sin redirección |
+| 2 | `/en/proyectos/dtf-sheet#proceso` (`en`) | recarga | misma URL con hash / `en` / `en`; sin redirección. Sin hash: `/en/proyectos/dtf-sheet`, también estable |
+| 3 | `/en/proyectos/gifs-app?x=1#contacto` (`en`) | clic ES | `/proyectos/gifs-app?x=1#contacto` / `es` / `es-AR`; sin redirecciones |
+| 3b-d | idem | Atrás, Adelante, recarga | `/en/…?x=1#contacto` (`en`), luego `/proyectos/…?x=1#contacto` (`es-AR`); la recarga en ES queda en ES (cookie `es`); sin redirecciones |
+| 4 | `/` (`en`) → 307 a `/en` | clic ES | `/` / `es` / `es-AR`; sin bucle (la única redirección es el 307 inicial) |
+| 4b-c | idem | Atrás, Adelante | `/en` (`en`) y `/` (`es-AR`), cookie `es`; sin redirecciones nuevas |
+| 5 | `/en/proyectos/dtf-sheet?x=1` (`en`), JavaScript desactivado | clic en el enlace de respaldo `/es/proyectos/dtf-sheet` | 308 a `/proyectos/dtf-sheet` / cookie `es` / `es-AR`. El respaldo descarta la query (`?x=1`), porque el `href` estático no la incluye |
+| 6 | entrada directa `/proyectos/dtf-sheet?x=1#proceso` (`en`) | carga | 307 a `/en/proyectos/dtf-sheet?x=1#proceso` / `en` / `en`; el navegador conserva query y hash |
+
+Observaciones:
+- En una primera ejecución el caso 3 pareció fallar porque mi script esperaba una URL con comodín que coincidía con la URL inicial. Era un error de la prueba, no de la aplicación; se corrigió el script y el caso pasó.
+- Atrás tras cambiar a inglés muestra la entrada de historial española con cookie `en` sin redirigir (navegación cliente). Una recarga en esa URL activaría el 307 a `/en/…`, que es la decisión de 6.3.3.1.
+- Limitación conocida del respaldo sin JS: el `href` `/es/...` pierde query y hash (el hash lo conserva el navegador solo si el `href` lo incluye). No es una regresión.
+
+## Corrección de `docs/portfolio_v2_design.md`
+
+- Se reemplazaron la descripción del botón de tema, `portfolio-theme`, `prefers-color-scheme` y la tabla de variables claro/oscuro por la identidad cromática por scroll (paradas, `data-tone`, umbral de contraste, `prefers-reduced-motion`, casos fijos en `#EBEBEB`) y se añadió una sección breve de internacionalización.
+- Se actualizaron también las menciones dependientes del tema manual: principios, enlaces y controles (ahora selector ES/EN), iconos sol/luna, accesibilidad (`aria-pressed`, `lang`) y referencias genéricas a «tema». No se cambiaron decisiones visuales ni la estructura general.
+
 El trabajo anterior al plan de Portfolio V2 está en el [historial de implementación](portfolio_v1_progress.md) y el [informe histórico de QA](portfolio_v1_final_qa.md).
