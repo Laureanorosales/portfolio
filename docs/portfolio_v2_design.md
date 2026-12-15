@@ -9,25 +9,53 @@ Esta documentación describe los estilos que existen en el portfolio. Si el cód
 - Jerarquía asimétrica, números de proyecto, líneas finas y espacio negativo organizan las secciones.
 - DTF Sheet Builder Pro abre la galería a mayor escala. Motor Explorer 3D y Mi medicación alternan proporciones, y Gifs App cierra como proyecto de formación.
 - Perfil, contacto y caso de estudio se presentan con tipografía, texto y columnas, sin indicadores de nivel.
-- La versión clara invierte la relación entre papel y tinta y mantiene la misma estructura editorial.
+- La identidad cromática es monocromática y cambia con el desplazamiento: el papel claro del hero se oscurece hasta el negro del contacto, y la relación entre papel y tinta se invierte en el recorrido sin alterar la estructura editorial. No existe selector manual de tema.
 
 ## Color
 
-Los colores están declarados como variables CSS en `app/globals.css`. La órbita comparte un dibujo monocromático transparente para los dos temas. CSS lo tiñe de gris claro sobre oscuro y de gris oscuro sobre claro.
+Los colores están declarados como variables CSS en `app/globals.css` (valores iniciales, equivalentes a la parada del hero) y se actualizan en `:root` por `app/chromatic.ts` y `app/components/ScrollMotion.tsx`. Ya no hay botón de tema, clave `portfolio-theme` ni lectura de `prefers-color-scheme`.
 
-| Variable | Claro | Oscuro |
-| --- | --- | --- |
-| `--bg` | `#f0f0ed` | `#101110` |
-| `--surface` | `#e5e5e1` | `#191a19` |
-| `--surface-raised` | `#dadad6` | `#222321` |
-| `--text` | `#111211` | `#f2f2ef` |
-| `--muted` | `#51534f` | `#b6b8b2` |
-| `--line` | `#b8bab5` | `#42443f` |
-| `--accent` | `#111211` | `#f2f2ef` |
-| `--accent-soft` | `#deded9` | `#292a27` |
-| `--on-accent` | `#f0f0ed` | `#101110` |
+### Paradas de fondo en la portada (`/`, `/en`)
 
-El botón de tema alterna entre Claro y Oscuro y guarda la selección manual bajo `portfolio-theme`. Antes de la primera elección, el sitio sigue `prefers-color-scheme`; si cambia el sistema mientras no hay elección guardada, el icono y el tema efectivo se actualizan.
+| Sección | Ancla | `--bg` | `data-tone` |
+| --- | --- | --- | --- |
+| Hero | inicio | `#EBEBEB` | `light` |
+| Proyectos | `#proyectos` | `#AAAAAA` | `light` |
+| Perfil | `#skills` | `#444444` | `dark` |
+| Contacto y pie | `#contacto` | `#0C0C0C` | `dark` |
+
+- El fondo es un gris interpolado de forma continua entre paradas según la posición de scroll de cada ancla. Las posiciones se miden al montar, al redimensionar y al cambiar de ruta, y no son porcentajes fijos del documento.
+- Variables derivadas del gris de fondo: `--surface`, `--surface-raised`, `--accent-soft`, `--line`, `--text`, `--muted`, `--accent`, `--on-accent` y `--orbit-invert`. Todas son grises neutros.
+- Valores de referencia en las paradas: Hero `--text #111111`, `--muted #4A4A4A`, `--surface #DFDFDF`; Contacto `--text #F2F2F2`, `--muted #B5B5B5`, `--surface #191919`. El resto se calcula en `resolvePalette()`.
+- Las superficies se desplazan de forma suave cerca del cruce de polaridad para no quedar del lado equivocado de la luminancia de referencia.
+
+### Polaridad y umbral de contraste
+
+- `data-tone="light" | "dark"` en `<html>` fija la polaridad de la tinta. Se elige comparando el contraste WCAG real del fondo contra negro y contra blanco: el cruce está entre `#767676` (118, `light`) y `#757575` (117, `dark`).
+- La tinta nunca se interpola a través del gris medio. `--text` y `--muted` se resuelven con un solver que exige un contraste mínimo de 4,6:1 sobre la peor superficie (`bg`, `surface`, `surface-raised`, `accent-soft`); `--line` exige 2,2:1 sobre el fondo (ver «Líneas decorativas y componentes de interfaz»). El contraste de texto se verificó en los 224 niveles de gris entre `#0C0C0C` y `#EBEBEB`.
+- `color-scheme` sigue a `data-tone`. La órbita usa `filter: invert(var(--orbit-invert))` (`.94` en `light`, `.04` en `dark`) y la luz ambiental también conmuta según `data-tone`.
+- Las variables se escriben en `:root` solo cuando cambia el nivel de gris cuantizado, dentro de un único `requestAnimationFrame` y sin estado de React.
+
+### Líneas decorativas y componentes de interfaz
+
+`--line` se usa con dos funciones distintas y no tienen el mismo requisito:
+
+- **Decorativas:** divisores finos entre secciones, reglas editoriales y bordes superiores que solo organizan la composición. No transmiten información ni son necesarias para operar la interfaz. El mínimo de 2,2:1 sobre el fondo aplica solo a ellas.
+- **Componentes de interfaz:** bordes que delimitan o identifican controles necesarios para entender o operar el contenido, como botones, el selector ES/EN, las flechas de la galería y las etiquetas tecnológicas cuando el borde es el único indicador de su límite. Deben cumplir 3:1 contra los colores adyacentes (WCAG 2.1, criterio 1.4.11). El estado de foco visible también debe cumplirlo.
+
+No se cambiaron valores. Hoy el solver aplica 2,2:1 a toda `--line`, por lo que los componentes que dependan solo del borde pueden quedar por debajo de 3:1 en algunos tramos del recorrido. Esto se verifica en la auditoría de contraste de la Fase 6.3.3 y, si corresponde, se resuelve con una variable propia para bordes de componentes.
+
+### `prefers-reduced-motion: reduce`
+
+- No hay interpolación continua. Se aplica la parada discreta de la sección visible, determinada con `IntersectionObserver`, sin barridos cuadro a cuadro.
+
+### Páginas de caso (`/proyectos/*`, `/en/proyectos/*`)
+
+- Superficie fija `#EBEBEB`, `data-tone="light"`, sin interpolación, para sostener la lectura técnica y enmarcar tanto capturas claras como oscuras.
+
+### Estado inicial
+
+- El HTML sale con la paleta del hero (`#EBEBEB`, `data-tone="light"`), de modo que sin JavaScript la página es legible y no hay parpadeo en el primer pintado.
 
 ## Tipografía
 
@@ -76,9 +104,9 @@ Los titulares usan peso regular y tracking negativo. El cuerpo utiliza peso regu
 
 - Enlaces con subrayado desplazado del texto; el grosor aumenta al pasar el puntero.
 - Navegación y marca tienen altura mínima de 44 px.
-- El control de tema es un botón circular de 44 × 44 px, con icono lineal monocromático, etiqueta accesible dinámica y tooltip debajo de la barra.
+- El selector de idioma es un enlace circular de 44 × 44 px que muestra el código del idioma activo (`ES` o `EN`) en texto de 13 px, con etiqueta accesible dinámica y tooltip debajo de la barra. Al activarlo guarda la cookie `portfolio-locale` y navega a la ruta equivalente conservando consulta y fragmento, sin desplazar la página. Sin JavaScript funciona como enlace normal.
 - Botones cuadrados, con borde fino, superficie neutra, texto de 16 px, padding de `.75rem 1.1rem` y altura mínima de 52 px.
-- El botón primario invierte tinta y fondo según el tema.
+- El botón primario invierte tinta y fondo según la polaridad (`data-tone`).
 - El foco visible tiene contorno sólido de 2 px y desplazamiento de 4 px.
 - El enlace para saltar al contenido aparece al recibir foco.
 
@@ -92,7 +120,6 @@ Los titulares usan peso regular y tracking negativo. El cuerpo utiliza peso regu
 - La entrada de la galería escalona texto y máscara de imagen. Las capturas se desplazan levemente dentro del marco según el avance de lectura.
 - Las imágenes de la galería abren los casos. El texto de cada entrada conserva acceso directo a sus demos y repositorios públicos confirmados.
 - La órbita tiene mayor contraste y menor amplitud de deformación radial. La imagen estática y el primer cuadro comparten geometría, densidad y pose, con un fundido de 650 ms.
-- Los iconos de sol/luna cambian con opacidad y rotación suave dentro de la preferencia de movimiento normal.
 - Los controles y enlaces tienen transiciones de 140–180 ms.
 - Las animaciones CSS se limitan a `prefers-reduced-motion: no-preference`; el contenido sigue disponible cuando la preferencia reduce movimiento.
 
@@ -101,17 +128,22 @@ Los titulares usan peso regular y tracking negativo. El cuerpo utiliza peso regu
 - Las capturas se sirven desde `public/` en WebP y usan `next/image` con dimensiones intrínsecas, texto alternativo descriptivo y `sizes`.
 - La captura inicial del caso carga eager. Las vistas de la sección de proyectos se cargan de forma diferida.
 - Las imágenes conservan proporción, ocupan el ancho de su figura y no usan esquinas redondeadas.
-- El hero muestra primero una imagen estática WebP generada con la misma geometría del lienzo. CSS selecciona la variante de escritorio o móvil y aplica la tinta del tema. La imagen permanece visible con movimiento reducido y ante fallos de carga o de Canvas.
+- El hero muestra primero una imagen estática WebP generada con la misma geometría del lienzo. CSS selecciona la variante de escritorio o móvil y aplica la tinta según `--orbit-invert`. La imagen permanece visible con movimiento reducido y ante fallos de carga o de Canvas.
 
 ## Accesibilidad
 
-- El documento declara español de Argentina, landmarks de cabecera, navegación, contenido principal y pie, y un enlace para saltar el menú.
+- El documento declara `es-AR` o `en` desde el servidor según la ruta, con landmarks de cabecera, navegación, contenido principal y pie, y un enlace para saltar el menú.
 - Las secciones y rutas identifican sus títulos con `aria-labelledby`; los elementos decorativos se ocultan al lector de pantalla.
 - Los enlaces tienen texto de destino; los símbolos redundantes usan `aria-hidden`.
-- El botón de tema tiene etiqueta accesible dinámica y estado anunciado; los controles conservan foco visible y alturas táctiles adecuadas.
+- El selector de idioma tiene etiqueta accesible dinámica y `hreflang` del destino; los controles conservan foco visible y alturas táctiles adecuadas.
 - Las imágenes de contenido tienen texto alternativo. La órbita se oculta a tecnologías de asistencia.
-- El tema claro/oscuro y las preferencias de movimiento se exponen mediante CSS y preferencias del sistema.
-- El botón de tema comunica su estado con `aria-pressed`; su nombre anuncia el tema que activará y las transiciones de los iconos se desactivan con `prefers-reduced-motion`.
+- La polaridad cromática se expone mediante `data-tone` y `color-scheme`; la preferencia de movimiento reducido se respeta mediante CSS y `matchMedia`.
+
+## Internacionalización
+
+- Español (`es-AR`) sin prefijo de URL y por defecto; inglés bajo `/en`. Los diccionarios tipados viven en `app/i18n/` y el selector ES/EN está descrito en «Enlaces y controles».
+- Con la cookie `portfolio-locale=en`, `proxy.ts` redirige (307) las rutas sin prefijo, `/` y `/proyectos/*`, a su equivalente `/en`, conservando la consulta. Las URLs `/en/*` nunca se redirigen y `/es/*` pasa a la ruta canónica (308) fijando la cookie `es`.
+- La cortina de transición no se dispara al cambiar solo de idioma.
 
 ## Patrones
 
@@ -137,7 +169,7 @@ Evitar: paletas de acento saturadas, gradientes decorativos, tarjetas repetitiva
 
 ## Luz ambiental, morphing y tinta editorial
 
-- Una luz radial de 360 px acompaña al puntero con interpolación de 150 ms. Usa gris al 8,5 % en claro y blanco al 6,5 % en oscuro. Es decorativa, deja pasar eventos y aparece con puntero fino y movimiento normal.
+- Una luz radial de 360 px acompaña al puntero con interpolación de 150 ms. Usa gris al 8,5 % con `data-tone="light"` y blanco al 6,5 % con `data-tone="dark"`. Es decorativa, deja pasar eventos y aparece con puntero fino y movimiento normal.
 - La órbita conserva la esfera inicial y evoluciona lentamente hacia un toroide y una hélice abstracta antes de regresar. Las posiciones de destino se precalculan; se reutilizan la densidad adaptativa, el loop, la suspensión y el fallback existentes.
 - Los títulos de proyectos y Perfil reciben un relleno progresivo de tinta. «Curiosidad en práctica.» empieza con una mezcla más cercana a la tinta final y completa el relleno más adentro del viewport. Con movimiento reducido se muestra tinta completa.
 
@@ -150,7 +182,7 @@ Evitar: paletas de acento saturadas, gradientes decorativos, tarjetas repetitiva
 ## Navegación flotante
 
 - La barra se mantiene centrada y visible durante el desplazamiento. LR. lleva al inicio. Proyectos, Perfil y Contacto usan enlaces a fragmentos. El espacio que ocupa la barra se comparte entre el Hero y el desplazamiento de las anclas.
-- La superficie de escritorio usa el fondo del tema al 88 % y un desenfoque de 10 px con puntero fino. En móvil y donde falta soporte se usa una superficie opaca. El borde de un píxel y la sombra suave delimitan la barra.
+- La superficie de escritorio usa el fondo actual (`--bg`) al 88 % y un desenfoque de 10 px con puntero fino. En móvil y donde falta soporte se usa una superficie opaca. El borde de un píxel y la sombra suave delimitan la barra.
 - Una cápsula neutral se desplaza entre destinos al cambiar la sección activa. La transición dura 280 ms y su posición se actualiza de inmediato con movimiento reducido. Proyectos se anuncia como ubicación activa en los casos. El scramble de la barra se activa únicamente al pasar un puntero fino, de modo que los destinos permanecen legibles en táctil.
 
 ## Tarjetas del hero
@@ -170,7 +202,7 @@ Evitar: paletas de acento saturadas, gradientes decorativos, tarjetas repetitiva
 
 - Los proyectos se ordenan del 01 al 04. DTF ocupa la composición más grande con una captura panorámica del editor. Motor Explorer 3D desplaza su imagen respecto del texto, Mi medicación usa un calendario con datos ficticios en un marco más estrecho y Gifs App conserva su formato panorámico de cierre y un título menor.
 - En horizontal, el inicio de la pista se alinea con el encabezado y el desplazamiento nativo ajusta por proximidad. Las flechas de 44 px acompañan el contador del proyecto más próximo al punto de ajuste y el trazo de progreso. El grupo aparece cuando la pista desborda. El foco se mantiene visible y las flechas indican cuándo se llega a un extremo.
-- Las etiquetas tecnológicas rectangulares usan texto de 14 px y la superficie del tema para aumentar el contraste en ambos modos.
+- Las etiquetas tecnológicas rectangulares usan texto de 14 px y la superficie actual (`--surface`) para sostener el contraste en ambas polaridades.
 - La copia entra con desplazamiento breve y la captura se revela por máscara. El marco recibe la perspectiva y la imagen interior recibe el parallax de hasta un 1,5 % por lado, asociado al desplazamiento horizontal en escritorio y vertical en móvil. El foco muestra el contenido de inmediato y el movimiento reducido usa la composición estática.
 
 ## Casos de proyecto
