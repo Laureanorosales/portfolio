@@ -353,4 +353,34 @@ Corrige las dos violaciones confirmadas del Paso 6 (`label-content-name-mismatch
 - Reportes (ignorados por git): `build/reports/fase-6.3.3/axe-report-paso-7.json` y `axe-resumen-paso-7.md`.
 - El script de la corrida queda versionado como `scripts/axe-audit.cjs` (`node --no-warnings scripts/axe-audit.cjs [baseUrl] [sufijo]`). No usa rutas absolutas: resuelve el repo desde su ubicación y toma `playwright` y `axe-core` de las devDependencies.
 
+### Paso 8 · revisión manual
+
+Revisión de los `incomplete` de axe (Paso 6/7). **Solo medición: no se cambió código.** Criterio del proyecto para texto: 4,6:1 (el AA de WCAG exige 4,5:1 para texto normal y 3:1 para texto grande).
+
+**Método.** Chrome (Playwright) contra `next start`, ES y EN, a 1440 × 900 y 390 × 844.
+- *Títulos con tinta:* recorrido de scroll cada 10 px. En cada paso se captura el título y, por franjas horizontales (16), se toma el píxel de tinta más contrastante contra el fondo real; vale el peor valor. Se excluyen los pasos en que el título queda bajo la barra fija (en una primera corrida el borde de la barra se leyó como tinta y esos mínimos se descartaron). `progress` es el avance real de la animación por scroll. «Inicio» es el primer paso con el título visible, no el progreso 0 (con progreso 0 el título está fuera de pantalla).
+- *Barra e intro:* se oculta el texto (`color: transparent`), se captura el fondo real (incluido el desenfoque de la barra y lo que pasa por detrás) y se calcula el contraste del color computado del texto contra cada píxel de sus líneas. Valor: mínimo del recorrido.
+- Las muestras de la barra en EN 1440 con opacidad 0,03 de la primera corrida eran una transición a medias y se descartaron; se remidió con 700 ms de espera.
+- Scripts de medición: fuera del repo (no versionados). Datos: `build/reports/fase-6.3.3/manual-paso-8-ink.json`. Capturas en `build/screenshots/fase-6.3.3/manual/` (ignoradas por git).
+
+| Elemento | Punto de medición | Contraste | Decisión |
+|---|---|---|---|
+| `#proyectos-titulo` (tinta), 1440 ES/EN | inicio (p≈0,38) / medio (p≈0,50) / final (p=1) | 7,31 / 7,24 / 13,38 (EN: 7,19 / 7,24 / 13,38). Mínimo del recorrido: 4,85 (con p=1, fondo `#818181`, junto al cruce) | Cumple (≥ 4,6) |
+| `#proyectos-titulo` (tinta), 390 ES/EN | inicio / medio / final | 9,45 / 12,70 / 13,68 (EN: 7,72 / 7,72 / 15,13). Mínimo: 7,08 (EN 7,05) | Cumple |
+| `#perfil` (tinta), 1440 ES | inicio (p≈0,10) / medio (p≈0,49) / final (p=1) | 4,01 / 3,87 / 6,36. Mínimo: **3,80** (scrollY 990, p≈0,24, tinta `#E9E9E9` sobre `#757575`) | **FALLA el criterio de 4,6:1** durante el relleno. Cumple el 3:1 de texto grande de WCAG. Sin cambios; a decidir |
+| `#perfil` (tinta), 1440 EN | ídem | 3,92 / 3,82 / 5,97. Mínimo: **3,80** | **FALLA el criterio de 4,6:1** (igual que ES). A decidir |
+| `#perfil` (tinta), 390 ES/EN | inicio / medio / final | 5,17 / 5,86 / 7,55 (EN: 5,09 / 5,99 / 7,55). Mínimo 5,17 (EN 5,09) | Cumple |
+| Ambos títulos con `prefers-reduced-motion: reduce` (sin degradado, texto sólido) | todo el recorrido, 1440 y 390, ES y EN | mínimo 8,13 | Cumple |
+| Barra translúcida: marca `LR.`, enlaces y selector, 1440 | Hero (scrollY 0) / Proyectos (≈585) / Perfil | Hero 7,5–16,0; Proyectos 5,3–8,2; Perfil 5,1–11,5 | Cumple en las paradas |
+| Barra translúcida, 1440, franja del cruce (scrollY ≈ 940–1020, fondo `#7C7C7C`→`#717171`) | peor momento, con el titular «Proyectos seleccionados» desenfocado detrás de la barra | marca 4,12 (ES y EN); ES «Perfil» 4,06 y «Contacto» 4,17; EN «Profile»/«Contact» 4,60; selector ES/EN 4,60; enlace activo «Proyectos» ≥ 5,3. Medias: 4,18–4,38 | **FALLA el criterio de 4,6:1 y el AA de 4,5:1** en una franja de ≈ 80 px de scroll, solo en ES para los enlaces y en ambos idiomas para la marca. Sin cambios; a decidir |
+| Barra translúcida, 390 | recorrido de la portada hasta Perfil | mínimo 4,70 (marca y selector 5,09; enlaces 4,70–5,16) | Cumple |
+| Intro del hero, 1440 | Hero (scrollY 0) / Proyectos (585) / mínimo del recorrido | 15,84 / 8,13 / 6,79 | Cumple. Lo que axe marcó como «solapado» es el `<header>` sticky de la barra (`pointer-events: none`, caja de ancho completo): su pastilla visible no cubre el texto de la intro (columna izquierda) |
+| Intro del hero, 390 | Hero / recorrido | 15,84 en reposo; mínimo del recorrido 2,70 (media 8,7) en scrollY ≈ 400, cuando la intro sube por debajo de la pastilla de la barra | No es un defecto de la intro: es el desplazamiento normal del contenido bajo una barra fija. El texto de la barra sobre ese fondo se mide en la fila «Barra, 390» (≥ 4,70). Sin cambios |
+| Flechas decorativas de los CTA (↗ ↓ →) | DOM de `/`, `/en` y de un caso | Todas son `<span aria-hidden>` dentro de un `<a>` con texto visible (GitHub, Descargar CV, Desplazá para explorar, Probar …, Ver código, Abrir aplicación, nombre del siguiente caso, y los CTA con `ScrambleText` de «Explorar proyectos» y Contacto). Heredan el color del enlace (mismo valor computado, opacidad 1) | No cuentan como control ni como gráfico necesario: el enlace se entiende por su texto, así que no requieren 3:1 (1.4.11). Además tienen el contraste de texto de su enlace. Sin cambios |
+| Flechas «Proyecto anterior» / «Proyecto siguiente» de la galería | `<button aria-label>` cuyo único contenido visible es el glifo ← / → (`aria-hidden`) | Glifo `#111111` sobre fondo claro (control ya medido en el Paso 3/5: borde ≥ 3,05) | 2.5.3 no aplica: el contenido visible es un símbolo, no texto en lenguaje humano (el criterio excluye iconos y símbolos). Nombre accesible correcto («Proyecto anterior/siguiente»). Sí son controles: se mantiene el 3:1 de 1.4.11. El `incomplete` de axe («no se puede determinar») queda resuelto como no aplicable |
+
+**Fallas marcadas (sin corregir; la corrección se decide aparte):**
+1. Tinta de `#perfil` a 1440 px mientras se rellena, en el cruce de polaridad: 3,80–4,01:1 (el tramo «atenuado» del degradado, `--ink-strength` 75 %, queda cerca del fondo gris medio).
+2. Texto de la barra en la franja del cruce a 1440 px: 4,06–4,17:1 (marca, y «Perfil» y «Contacto» en ES). El solver garantiza 4,6:1 contra `--bg`, pero el fondo real bajo la pastilla translúcida es más oscuro por el contenido desenfocado.
+
 El trabajo anterior al plan de Portfolio V2 está en el [historial de implementación](portfolio_v1_progress.md) y el [informe histórico de QA](portfolio_v1_final_qa.md).
