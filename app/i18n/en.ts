@@ -9,7 +9,7 @@ export const en = {
 	},
 	nav: {
 		ariaLabel: 'Main navigation',
-		homeAriaLabel: 'LR. · Back to top',
+		homeAriaLabel: 'LR. · Back to home',
 		projects: 'Projects',
 		profile: 'Profile',
 		contact: 'Contact',

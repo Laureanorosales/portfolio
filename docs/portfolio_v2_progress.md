@@ -345,6 +345,7 @@ Corrige las dos violaciones confirmadas del Paso 6 (`label-content-name-mismatch
 - Los `aria-label` salen de los diccionarios (`nav.homeAriaLabel` y `nav.language.switchLabel`), así que se cambiaron ahí y no en `HomeLink.tsx` ni `LanguageSelect.tsx`.
   - Marca: «LR. · Volver al inicio» / «LR. · Back to top» (se conservó la redacción inglesa que ya existía).
   - Selector: «ES · Cambiar idioma a inglés» / «EN · Switch language to Spanish».
+- Ajuste posterior: el `aria-label` inglés de la marca pasó a «LR. · Back to home» (el destino es la portada, no solo el tope de la página). El texto español no cambió.
 - El `title` del selector (`nav.language.tooltip`: «Switch to English» / «Cambiar a español») es un texto distinto del `aria-label`; no se tocó.
 - Verificación: `npx tsc --noEmit`, `npm run lint` y `npm run build` terminan con código 0.
 - axe-core 4.14.1 con los mismos parámetros del Paso 6 (10 rutas, portada en las cuatro paradas, mismas etiquetas WCAG) contra `next start`: **0 violaciones en las 10 rutas**, y 0 de `label-content-name-mismatch` confirmadas.
