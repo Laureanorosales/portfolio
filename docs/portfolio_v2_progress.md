@@ -338,4 +338,18 @@ Solo hay un caso de `color-contrast` incompleto en cada página de caso (la flec
 
 **No se corrigió nada.** Los dos hallazgos confirmados quedan a la espera de decisión (la corrección típica es incluir el texto visible en el nombre accesible, p. ej. «LR. · Volver al inicio» y «EN · Cambiar idioma a inglés»).
 
+### Paso 7 · nombre accesible de la marca y del selector de idioma
+
+Corrige las dos violaciones confirmadas del Paso 6 (`label-content-name-mismatch`, WCAG 2.5.3 «Etiqueta en el nombre»). Solo cambia texto accesible, sin cambios visuales.
+
+- Los `aria-label` salen de los diccionarios (`nav.homeAriaLabel` y `nav.language.switchLabel`), así que se cambiaron ahí y no en `HomeLink.tsx` ni `LanguageSelect.tsx`.
+  - Marca: «LR. · Volver al inicio» / «LR. · Back to top» (se conservó la redacción inglesa que ya existía).
+  - Selector: «ES · Cambiar idioma a inglés» / «EN · Switch language to Spanish».
+- El `title` del selector (`nav.language.tooltip`: «Switch to English» / «Cambiar a español») es un texto distinto del `aria-label`; no se tocó.
+- Verificación: `npx tsc --noEmit`, `npm run lint` y `npm run build` terminan con código 0.
+- axe-core 4.14.1 con los mismos parámetros del Paso 6 (10 rutas, portada en las cuatro paradas, mismas etiquetas WCAG) contra `next start`: **0 violaciones en las 10 rutas**, y 0 de `label-content-name-mismatch` confirmadas.
+- Incomplete sin cambios respecto del Paso 6: 35 nodos por portada (`/` y `/en`) y 1 por caso. Siguen en revisión manual: flechas decorativas, títulos con tinta, barra translúcida e intro del hero, además de las flechas «Proyecto anterior»/«siguiente» de la galería (`label-content-name-mismatch` sin determinar).
+- Reportes (ignorados por git): `build/reports/fase-6.3.3/axe-report-paso-7.json` y `axe-resumen-paso-7.md`.
+- El script de la corrida queda versionado como `scripts/axe-audit.cjs` (`node --no-warnings scripts/axe-audit.cjs [baseUrl] [sufijo]`). No usa rutas absolutas: resuelve el repo desde su ubicación y toma `playwright` y `axe-core` de las devDependencies.
+
 El trabajo anterior al plan de Portfolio V2 está en el [historial de implementación](portfolio_v1_progress.md) y el [informe histórico de QA](portfolio_v1_final_qa.md).

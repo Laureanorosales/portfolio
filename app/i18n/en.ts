@@ -9,13 +9,13 @@ export const en = {
 	},
 	nav: {
 		ariaLabel: 'Main navigation',
-		homeAriaLabel: 'Back to top',
+		homeAriaLabel: 'LR. · Back to top',
 		projects: 'Projects',
 		profile: 'Profile',
 		contact: 'Contact',
 		language: {
 			code: 'EN',
-			switchLabel: 'Switch language to Spanish',
+			switchLabel: 'EN · Switch language to Spanish',
 			tooltip: 'Cambiar a español',
 		},
 	},
