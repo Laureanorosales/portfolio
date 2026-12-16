@@ -383,4 +383,19 @@ Revisión de los `incomplete` de axe (Paso 6/7). **Solo medición: no se cambió
 1. Tinta de `#perfil` a 1440 px mientras se rellena, en el cruce de polaridad: 3,80–4,01:1 (el tramo «atenuado» del degradado, `--ink-strength` 75 %, queda cerca del fondo gris medio).
 2. Texto de la barra en la franja del cruce a 1440 px: 4,06–4,17:1 (marca, y «Perfil» y «Contacto» en ES). El solver garantiza 4,6:1 contra `--bg`, pero el fondo real bajo la pastilla translúcida es más oscuro por el contenido desenfocado.
 
+## Cierre de sesión · 15/12/2026
+
+**Commits de la rama hasta K** (todos en `redesign/portfolio-v2`): I `28b94bf` (aria-label de inicio en inglés), J `2b7a4e0` (Paso 8, revisión manual) y K `73aa42e` (scripts `contrast-ink.cjs` y `contrast-bar.cjs`). Antes: G `0f387a9` y H `ee303c2` (Paso 7, nombre accesible y script de axe).
+
+**Trabajo en curso, sin commitear** (correcciones L y M del Paso 8, guardadas como patch y sacadas del árbol):
+- Patch: `build/wip-L-M-2026-12-15.patch` (y `build/wip-L-M-2026-12-15-stat.txt`). Ignorados por git. Se recupera con `git apply build/wip-L-M-2026-12-15.patch`.
+- **L · pastilla de la barra:** `--bar-surface-mix` calculada en `app/chromatic.ts` (opacidad mínima ≥ 88 % que mantiene 4,55:1 contra un fondo peor-caso de contenido con 60 % de cubrimiento) y usada en `Navbar.module.css`. Medición «después» a 1440: mínimo 4,54:1 (ES) y 4,56:1 (EN), contra 4,06 y 4,12 de la línea base. A 390 la barra es opaca y no cambia (4,70). La opacidad solo sube entre los grises ≈ 142 y 62; en Hero, Proyectos y Contacto queda en 88 %.
+- **M · tinta de Perfil:** `--profile-ink-strength` calculada en `chromatic.ts` (fuerza mínima ≥ 84 % para que el extremo atenuado del degradado tenga ≥ 4,62:1 contra `--bg`) y usada en `Skills.module.css`. Efecto colateral comprobado en captura: entre los grises ≈ 125 y 108 el solver llega a 100 % y el degradado desaparece (título sólido), porque el propio texto casi no tiene margen sobre el fondo ahí. **M no tiene visto bueno.**
+
+**Pendiente:**
+1. Visto bueno sobre L y M, tras revisar las capturas en `build/screenshots/fase-6.3.3/correcciones/` (antes y después, 1440 y 390; barra en el cruce y título de Perfil a mitad del degradado).
+2. Decisión sobre la tinta de Perfil: revertir M, o un ajuste fino que solo toque el tramo más oscuro del cruce y conserve el degradado.
+3. Mediciones «después» que quedaron incompletas: la de barra terminó (`build/reports/fase-6.3.3/despues-contraste.json`, clave `barra`); la de **tinta** y la de **axe-core** (`scripts/axe-audit.cjs`, sufijo `paso-9`) se detuvieron antes de escribir resultados y hay que repetirlas con el patch aplicado. La línea base está en `build/reports/fase-6.3.3/linea-base-contraste.json`.
+4. `tsc --noEmit`, `npm run lint` y `npm run build` dieron código 0 con el patch aplicado; hay que repetirlos al retomar.
+
 El trabajo anterior al plan de Portfolio V2 está en el [historial de implementación](portfolio_v1_progress.md) y el [informe histórico de QA](portfolio_v1_final_qa.md).
