@@ -84,8 +84,8 @@ export const es = {
 	projects: {
 		'dtf-sheet': {
 			summary: 'Una herramienta web para distribuir diseños sobre una plancha de impresión textil y exportar el resultado.',
-			imageAlt: 'Plancha de muestra con ilustraciones, reglas en centímetros y un margen señalado con línea discontinua.',
-			heroImageAlt: 'Editor de planchas con varios diseños distribuidos en el lienzo.',
+			imageAlt: 'Editor de DTF Sheet con una plancha de 14 diseños organizados en el lienzo, con margen y separación entre piezas.',
+			heroImageAlt: 'Editor de DTF Sheet con la configuración de plancha, el lienzo con 14 diseños distribuidos y la lista de capas.',
 			stack: [
 				{ label: 'Aplicación', technologies: ['Next.js', 'React', 'TypeScript'] },
 				{ label: 'Interfaz', technologies: ['Tailwind CSS', 'shadcn/ui', 'Radix UI', 'Lucide'] },
@@ -129,14 +129,14 @@ export const es = {
 			metaDescription: 'Cómo identifiqué, definí y probé una herramienta para preparar planchas DTF mediante desarrollo asistido por IA.',
 			intro: 'Una herramienta web para preparar planchas de impresión textil mediante desarrollo asistido por IA.',
 			cover: {
-				alt: 'Editor de DTF Sheet con biblioteca de diseños, plancha organizada en el lienzo y lista de capas.',
-				caption: 'La biblioteca, el lienzo y las capas del mismo ejemplo.',
+				alt: 'Editor de DTF Sheet con la configuración de plancha a la izquierda, 14 diseños organizados en el lienzo y el inspector con la lista de capas a la derecha.',
+				caption: 'El editor con la configuración, el lienzo y las capas de una plancha de 14 diseños.',
 			},
 			gallery: [
-				'Detalle del margen y la separación entre piezas.',
+				'La plancha completa en el lienzo, con margen y separación entre piezas.',
 				{
-					alt: 'Opciones de exportación y dimensiones de salida de la plancha.',
-					caption: 'Exportación con el tamaño de la misma plancha.',
+					alt: 'Panel de comparación de distribuciones con la distribución original y la sugerida, una al lado de la otra: 14 de 14 copias colocadas y 81,7 % de aprovechamiento.',
+					caption: 'La distribución original y la sugerida, comparadas antes de aplicar cambios.',
 				},
 				'Plancha con varios diseños organizados.',
 				{

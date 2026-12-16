@@ -12,7 +12,7 @@ const transparentPixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEA
 
 export default function HeroProjectCards() {
 	const { props: mobile } = getImageProps({
-		...dtfSheet.image,
+		...dtfSheet.mobileImage,
 		alt: '',
 		sizes: '(min-width: 350px) 192px, 55vw',
 		loading: 'eager',

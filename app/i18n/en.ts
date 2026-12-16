@@ -84,8 +84,8 @@ export const en = {
 	projects: {
 		'dtf-sheet': {
 			summary: 'A web tool for arranging artwork on a textile print sheet and exporting the final layout.',
-			imageAlt: 'Sample print sheet with illustrations, centimeter rulers, and a dashed margin guide.',
-			heroImageAlt: 'Sheet editor showing multiple designs arranged across the canvas.',
+			imageAlt: 'DTF Sheet editor with a print sheet of 14 designs arranged on the canvas, with margin and spacing between pieces.',
+			heroImageAlt: 'DTF Sheet editor with the sheet settings, the canvas with 14 arranged designs, and the layer list.',
 			stack: [
 				{ label: 'Application', technologies: ['Next.js', 'React', 'TypeScript'] },
 				{ label: 'Interface', technologies: ['Tailwind CSS', 'shadcn/ui', 'Radix UI', 'Lucide'] },
@@ -129,14 +129,14 @@ export const en = {
 			metaDescription: 'How I identified, defined, and tested a tool for preparing DTF print sheets through AI-assisted development.',
 			intro: 'A web tool for preparing textile print sheets built through AI-assisted development.',
 			cover: {
-				alt: 'DTF Sheet editor showing the design library, organized canvas sheet, and layer list.',
-				caption: 'The library, canvas, and layers for the same example.',
+				alt: 'DTF Sheet editor with the sheet settings on the left, 14 designs arranged on the canvas, and the inspector with the layer list on the right.',
+				caption: 'The editor with the settings, canvas, and layers of a 14-design sheet.',
 			},
 			gallery: [
-				'Detail of the sheet margin and spacing between pieces.',
+				'The full sheet on the canvas, with margin and spacing between pieces.',
 				{
-					alt: 'Export options and output dimensions for the print sheet.',
-					caption: 'Export dialog showing the output dimensions of the same sheet.',
+					alt: 'Layout comparison panel showing the original and suggested layouts side by side: 14 of 14 copies placed and 81.7% utilization.',
+					caption: 'The original and suggested layouts, compared before applying changes.',
 				},
 				'Print sheet with multiple organized designs.',
 				{

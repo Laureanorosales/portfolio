@@ -398,4 +398,19 @@ Revisión de los `incomplete` de axe (Paso 6/7). **Solo medición: no se cambió
 3. Mediciones «después» que quedaron incompletas: la de barra terminó (`build/reports/fase-6.3.3/despues-contraste.json`, clave `barra`); la de **tinta** y la de **axe-core** (`scripts/axe-audit.cjs`, sufijo `paso-9`) se detuvieron antes de escribir resultados y hay que repetirlas con el patch aplicado. La línea base está en `build/reports/fase-6.3.3/linea-base-contraste.json`.
 4. `tsc --noEmit`, `npm run lint` y `npm run build` dieron código 0 con el patch aplicado; hay que repetirlos al retomar.
 
+## Imágenes de DTF Sheet · capturas reales
+
+Se dejaron de usar `dtf-plancha-final.webp`, `dtf-editor-final.webp` y `dtf-exportacion-final.webp` (capturas de la UI con diseños de muestra generados) y se pasó a capturas de `public/projects/dtf-sheet/`. Los tres archivos viejos siguen en `public/projects/`, sin referencias.
+
+- **Tarjeta móvil del hero (< 1024 px):** nuevo `dtf-sheet/hero-movil.webp` (560 × 700, 4:5), recorte de `multi-design-sheet-editor.webp` (x 720, y 160). `dtfSheet.mobileImage` en `app/projects.ts`, consumido por `HeroProjectCards.tsx` (se mantiene el ancho de 192 px). La tarjeta pasa de 192 × 194 a 192 × 240: el hero crece 46 px. A 390 × 844 sigue entrando entero en pantalla (784 px); sin desborde horizontal ni solapes a 390 y 360 px.
+- **Portada del caso y Open Graph:** `multi-design-sheet-editor.webp` (1895 × 907).
+- **Galería del caso:** imagen 1 → `multi-design-sheet-editor.webp` (`dtfSheet.image`); imagen 2 → `layout-comparison.webp`.
+- **Textos:** `imageAlt`, `heroImageAlt`, `cases['dtf-sheet'].cover` y `gallery[0]`/`gallery[1]` reescritos en ES y EN para describir lo que se ve.
+- `ProjectCaseLayout.tsx`: la clave de las figuras de la galería pasa de `image.src` a `src-índice`, porque ahora hay `src` repetidos.
+- Verificación: `tsc`, `lint` y `build` con código 0; axe-core en las 10 rutas: 0 violaciones y mismos incomplete que el Paso 7. Capturas en `build/screenshots/fase-6.3.3/imagenes-dtf/` (ignoradas por git).
+
+**Pendientes derivados (sin resolver):**
+1. En la página del caso la misma captura aparece tres veces (portada, galería 1 y galería 3) y `layout-comparison` dos (galería 2 y galería 5).
+2. El texto «El ejemplo parte de tres archivos de prueba…» y el paso «Exportar el resultado» (cuadro de exportación) describen el ejemplo anterior; ya no coinciden con las imágenes.
+
 El trabajo anterior al plan de Portfolio V2 está en el [historial de implementación](portfolio_v1_progress.md) y el [informe histórico de QA](portfolio_v1_final_qa.md).

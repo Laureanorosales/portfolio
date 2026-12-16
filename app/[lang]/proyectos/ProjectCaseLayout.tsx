@@ -124,7 +124,7 @@ export default function ProjectCaseLayout({
 				<section className="section" aria-labelledby="capturas-titulo">
 					<h2 className="section-title" id="capturas-titulo" data-reveal>{copy.viewsTitle}</h2>
 					<div className={styles.details}>
-						{gallery.map(image => <CaseFigure image={image} key={image.src} />)}
+						{gallery.map((image, index) => <CaseFigure image={image} key={`${image.src}-${index}`} />)}
 					</div>
 				</section>
 			)}

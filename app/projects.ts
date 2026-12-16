@@ -8,6 +8,8 @@ export type Project = {
 	summary: string;
 	image?: ProjectImage;
 	heroImage?: ProjectImage;
+	/** Recorte vertical para la tarjeta del hero en pantallas angostas (< 1024 px). */
+	mobileImage?: ProjectImage;
 	caseUrl?: CaseUrl;
 	demoUrl?: `https://${string}`;
 	repositoryUrl?: `https://github.com/${string}`;
@@ -20,10 +22,16 @@ export const dtfSheet = {
 	title: 'DTF Sheet Builder Pro',
 	summary: 'Una herramienta web para distribuir diseños sobre una plancha de impresión textil y exportar el resultado.',
 	image: {
-		src: '/projects/dtf-plancha-final.webp',
-		width: 786,
-		height: 793,
-		alt: 'Plancha de muestra con ilustraciones, reglas en centímetros y un margen señalado con línea discontinua.',
+		src: '/projects/dtf-sheet/multi-design-sheet-editor.webp',
+		width: 1895,
+		height: 907,
+		alt: 'Editor de DTF Sheet con una plancha de 14 diseños organizados en el lienzo, con margen y separación entre piezas.',
+	},
+	mobileImage: {
+		src: '/projects/dtf-sheet/hero-movil.webp',
+		width: 560,
+		height: 700,
+		alt: 'Plancha de 14 diseños organizados en el lienzo del editor.',
 	},
 	heroImage: {
 		src: '/projects/dtf-sheet/multi-design-sheet-editor.webp',

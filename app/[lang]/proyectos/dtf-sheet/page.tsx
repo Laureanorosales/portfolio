@@ -15,9 +15,9 @@ export async function generateMetadata({
 	const project = getLocalizedProject('dtf-sheet', lang);
 	const caseCopy = getDictionary(lang).cases['dtf-sheet'];
 	const cover = {
-		src: '/projects/dtf-editor-final.webp',
-		width: 1440,
-		height: 950,
+		src: '/projects/dtf-sheet/multi-design-sheet-editor.webp',
+		width: 1895,
+		height: 907,
 		alt: caseCopy.cover.alt,
 		caption: caseCopy.cover.caption,
 	};
@@ -40,18 +40,18 @@ export default async function DtfSheetPage({
 	const project = getLocalizedProject('dtf-sheet', lang);
 	const caseCopy = getDictionary(lang).cases['dtf-sheet'];
 	const cover = {
-		src: '/projects/dtf-editor-final.webp',
-		width: 1440,
-		height: 950,
+		src: '/projects/dtf-sheet/multi-design-sheet-editor.webp',
+		width: 1895,
+		height: 907,
 		alt: caseCopy.cover.alt,
 		caption: caseCopy.cover.caption,
 	};
 	const gallery = [
 		{ ...project.image!, caption: caseCopy.gallery[0] },
 		{
-			src: '/projects/dtf-exportacion-final.webp',
-			width: 576,
-			height: 572,
+			src: '/projects/dtf-sheet/layout-comparison.webp',
+			width: 768,
+			height: 834,
 			alt: caseCopy.gallery[1].alt,
 			caption: caseCopy.gallery[1].caption,
 		},
