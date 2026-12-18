@@ -7,6 +7,8 @@ export type ChromaticPalette = {
 	accentSoft: number;
 	line: number;
 	controlLine: number;
+	/** Opacity (%) of the desktop navbar pill: raised only where the real backdrop could drop its text below AA. */
+	barSurfaceMix: number;
 	text: number;
 	muted: number;
 	accent: number;
@@ -28,6 +30,12 @@ const MIN_TEXT_CONTRAST = 4.6;
 const MIN_LINE_CONTRAST = 2.2;
 // WCAG 1.4.11 (3:1) plus a small margin for 8-bit rounding and the 1-level ambient-light overlay.
 const MIN_CONTROL_LINE_CONTRAST = 3.05;
+// Navbar pill: design opacity (88 %) is the floor; text must keep AA (4.5:1 + rounding margin) against the
+// worst backdrop that can show through the blur: page content as strong as the text colour covering 60 % of
+// the blur kernel (measured worst case at the crossover was ~45 %).
+const BAR_BASE_OPACITY = 0.88;
+const MIN_BAR_TEXT_CONTRAST = 4.55;
+const BAR_BACKDROP_COVERAGE = 0.6;
 
 function clamp(value: number, min: number, max: number) {
 	return Math.max(min, Math.min(max, value));
@@ -100,6 +108,22 @@ function ensureContrast(
 	return best;
 }
 
+/**
+ * Smallest pill opacity (>= BAR_BASE_OPACITY) at which every nav text colour keeps
+ * MIN_BAR_TEXT_CONTRAST against bg blended with the worst plausible backdrop.
+ * Only ramps above the base where text has little headroom (around the polarity crossover).
+ */
+function solveBarSurfaceMix(bg: number, textGrays: readonly number[], contentGray: number): number {
+	const worstBackdrop = bg + BAR_BACKDROP_COVERAGE * (contentGray - bg);
+	const passes = (opacity: number) => {
+		const effective = opacity * bg + (1 - opacity) * worstBackdrop;
+		return textGrays.every((gray) => contrastRatio(effective, gray) >= MIN_BAR_TEXT_CONTRAST);
+	};
+	let opacity = BAR_BASE_OPACITY;
+	while (opacity < 1 && !passes(opacity)) opacity = Math.min(1, opacity + 0.005);
+	return Math.ceil(opacity * 1000) / 10;
+}
+
 export function resolvePalette(bgGray: number): ChromaticPalette {
 	const bg = Math.round(clamp(bgGray, CHROMATIC_STOPS.contact, CHROMATIC_STOPS.hero));
 	const tone = chooseTone(bg);
@@ -139,6 +163,7 @@ export function resolvePalette(bgGray: number): ChromaticPalette {
 	// 3:1 against the worst of the two. Starts from `line` so the ramp stays continuous.
 	const worstControlBackdrop = tone === 'light' ? Math.min(bg, surface) : Math.max(bg, surface);
 	const controlLine = ensureContrast(worstControlBackdrop, line, tone, MIN_CONTROL_LINE_CONTRAST);
+	const barSurfaceMix = solveBarSurfaceMix(bg, [text, muted], text);
 	const accent = text;
 	const onAccent = tone === 'light' ? 242 : 12;
 	const orbitInvert = tone === 'light' ? 0.94 : 0.04;
@@ -150,6 +175,7 @@ export function resolvePalette(bgGray: number): ChromaticPalette {
 		accentSoft,
 		line,
 		controlLine,
+		barSurfaceMix,
 		text,
 		muted,
 		accent,
@@ -199,6 +225,7 @@ export function applyPaletteToRoot(root: HTMLElement, palette: ChromaticPalette)
 	style.setProperty('--accent-soft', toHex(palette.accentSoft));
 	style.setProperty('--line', toHex(palette.line));
 	style.setProperty('--control-line', toHex(palette.controlLine));
+	style.setProperty('--bar-surface-mix', `${palette.barSurfaceMix}%`);
 	style.setProperty('--text', toHex(palette.text));
 	style.setProperty('--muted', toHex(palette.muted));
 	style.setProperty('--accent', toHex(palette.accent));

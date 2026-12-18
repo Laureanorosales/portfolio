@@ -149,7 +149,7 @@
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
 	@supports (backdrop-filter: blur(10px)) {
 		.inner {
-			background: color-mix(in srgb, var(--bg) 88%, transparent);
+			background: color-mix(in srgb, var(--bg) var(--bar-surface-mix, 88%), transparent);
 			backdrop-filter: blur(10px);
 		}
 	}

@@ -413,4 +413,24 @@ Se dejaron de usar `dtf-plancha-final.webp`, `dtf-editor-final.webp` y `dtf-expo
 1. En la página del caso la misma captura aparece tres veces (portada, galería 1 y galería 3) y `layout-comparison` dos (galería 2 y galería 5).
 2. El texto «El ejemplo parte de tres archivos de prueba…» y el paso «Exportar el resultado» (cuadro de exportación) describen el ejemplo anterior; ya no coinciden con las imágenes.
 
+## Corrección L · pastilla de la barra en el cruce
+
+Corrige la falla de contraste de texto de la barra registrada en el Paso 8 (franja del cruce de polaridad, 1440 px). Sale del patch `build/wip-L-M-2026-12-15.patch` **solo en la parte de la barra**; la tinta de Perfil (M) sigue sin aplicar y sin visto bueno.
+
+- **Qué hace:** `app/chromatic.ts` calcula `barSurfaceMix` (variable CSS `--bar-surface-mix`) con el solver: la opacidad mínima de la pastilla (piso 88 %, el valor de diseño) con la que el texto de la barra (`--text` y `--muted`) mantiene 4,55:1 contra el peor fondo plausible bajo el desenfoque (contenido tan fuerte como el color del texto cubriendo el 60 % del núcleo; el peor caso medido en el cruce fue ≈ 45 %). `Navbar.module.css` la usa en la pastilla translúcida (≥ 768 px con hover). Sin valores fijos a mano.
+- **Alcance:** el blur y el borde no cambian. La opacidad solo sube entre los grises ≈ 142 y 62; en Hero, Proyectos y Contacto queda en 88 % y en el cruce llega a ≈ 98,6–99,6 %. En móvil y sin hover la barra ya era opaca (`--surface`): sin cambios.
+- **Medición** (`scripts/contrast-bar.cjs` contra `next start`, texto de la barra contra el fondo real; mínimo en el recorrido completo y en la ventana del cruce ±60 px, que incluye el tramo 940–1020):
+
+| Idioma y viewport | Antes (mín.) | Después (mín.) |
+|---|---|---|
+| ES 1440 | 4,06 | **4,54** |
+| EN 1440 | 4,12 | **4,56** |
+| ES 390 | 4,70 | 4,70 (sin cambios) |
+| EN 390 | 4,70 | 4,70 (sin cambios) |
+
+  Peor elemento a 1440 antes → después: ES «Perfil» 4,06 → 4,54, «Contacto» 4,17 → 4,56, marca LR. 4,12 → 4,56; EN marca 4,12 → 4,56.
+- **Verificación:** `tsc --noEmit`, `lint` y `build` con código 0. axe-core en las 10 rutas (`scripts/axe-audit.cjs`): 0 violaciones; selectores de violaciones e incomplete idénticos a los del Paso 7/8 (16 mediciones, 0 diferencias).
+- **Capturas** (ignoradas por git): `build/screenshots/fase-6.3.3/correcciones/barra-cruce-{antes,despues}-{desktop-1440,mobile-390}.png` y `barra-cruce-zoom-*`. Reportes: `build/reports/fase-6.3.3/barra-antes-hoy.json` y `barra-despues-N.json`.
+- **Entorno:** el repo se retomó desde `F:\Udemy\AppsPractice\portfolio` (la copia no traía `docs/`, `public/`, `scripts/`, `referencias/` ni `node_modules/`; se restauraron desde `HEAD` con `git checkout` y `npm ci`).
+
 El trabajo anterior al plan de Portfolio V2 está en el [historial de implementación](portfolio_v1_progress.md) y el [informe histórico de QA](portfolio_v1_final_qa.md).
