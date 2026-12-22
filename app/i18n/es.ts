@@ -51,7 +51,7 @@ export const es = {
 		},
 		ai: {
 			title: 'Desarrollo asistido por IA',
-			body: 'Uso agentes de programación como Codex y Antigravity como herramientas de productividad para planificar, implementar y revisar cambios en mis proyectos.',
+			body: 'Uso agentes de programación como Claude Code, OpenCode, Codex y Antigravity como herramientas de productividad para planificar, implementar y revisar cambios en mis proyectos.',
 			cta: 'Conocé mi proceso',
 		},
 		excel: {

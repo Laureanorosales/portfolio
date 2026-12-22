@@ -51,7 +51,7 @@ export const en = {
 		},
 		ai: {
 			title: 'AI-assisted development',
-			body: 'I use coding agents like Codex and Antigravity as productivity tools to plan, implement, and review changes across my projects.',
+			body: 'I use coding agents like Claude Code, OpenCode, Codex, and Antigravity as productivity tools to plan, implement, and review changes across my projects.',
 			cta: 'See my process',
 		},
 		excel: {
